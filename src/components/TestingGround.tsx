@@ -1,9 +1,14 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { glossary, practiceQuestions } from "@/lib/course-data";
-import { Check, X, RotateCcw } from "lucide-react";
+import { Check, X, RotateCcw, ChevronDown } from "lucide-react";
+
+const GLOSSARY_COLLAPSED_COUNT = 6; // 2 rows × 3 cols on lg
 
 export function TestingGround() {
+  const [glossaryExpanded, setGlossaryExpanded] = useState(false);
+  const visibleGlossary = glossaryExpanded ? glossary : glossary.slice(0, GLOSSARY_COLLAPSED_COUNT);
+
   return (
     <section className="border-t border-rule">
       <div className="mx-auto max-w-[1400px] px-6 lg:px-10 py-24">
@@ -14,21 +19,41 @@ export function TestingGround() {
           <h2 className="font-serif text-4xl md:text-5xl">Glossary, then proof.</h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-rule hairline border border-rule rounded-md overflow-hidden mb-24">
-          {glossary.map((g, i) => (
-            <motion.div
-              key={g.term}
-              initial={{ opacity: 0, y: 8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: i * 0.04 }}
-              className="bg-card p-6 hover:bg-paper transition-colors"
-            >
-              <div className="font-serif text-2xl mb-2">{g.term}</div>
-              <div className="text-sm text-ink-muted leading-relaxed">{g.def}</div>
-            </motion.div>
-          ))}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-rule hairline border border-rule rounded-md overflow-hidden">
+          <AnimatePresence initial={false}>
+            {visibleGlossary.map((g, i) => (
+              <motion.div
+                key={g.term}
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.3, delay: i >= GLOSSARY_COLLAPSED_COUNT ? (i - GLOSSARY_COLLAPSED_COUNT) * 0.03 : 0 }}
+                className="bg-card p-6 hover:bg-paper transition-colors"
+              >
+                <div className="font-serif text-2xl mb-2">{g.term}</div>
+                <div className="text-sm text-ink-muted leading-relaxed">{g.def}</div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
         </div>
+
+        {glossary.length > GLOSSARY_COLLAPSED_COUNT && (
+          <button
+            onClick={() => setGlossaryExpanded((prev) => !prev)}
+            className="mx-auto mt-4 mb-24 flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-ink-muted hover:text-ink transition-colors group"
+          >
+            <span>{glossaryExpanded ? "Show less" : `Show all ${glossary.length} terms`}</span>
+            <motion.span
+              animate={{ rotate: glossaryExpanded ? 180 : 0 }}
+              transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
+              className="inline-flex"
+            >
+              <ChevronDown className="h-4 w-4 group-hover:translate-y-0.5 transition-transform" />
+            </motion.span>
+          </button>
+        )}
+
+        {glossary.length <= GLOSSARY_COLLAPSED_COUNT && <div className="mb-24" />}
 
         <PracticeExam />
       </div>

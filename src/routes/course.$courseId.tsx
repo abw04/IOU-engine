@@ -72,13 +72,11 @@ function CoursePage() {
     >
       <SmoothScroll />
       <Header
-        studyMode={studyMode}
-        onToggleStudyMode={() => setStudyMode((s) => !s)}
         onOpenSearch={() => setPaletteOpen(true)}
       />
       <main>
         <Hero progress={completed.size / 25} />
-        <MindMap />
+        <MindMap completed={completed} onJumpLesson={jumpToLesson} />
         <Workspace
           studyMode={studyMode}
           active={active}

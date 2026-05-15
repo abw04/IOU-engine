@@ -9,12 +9,12 @@ type Silsilah = {
 };
 
 const silsilahs: Silsilah[] = [
-  { id: "tawhid", title: "The Foundations of Tawḥīd", available: true },
-  { id: "fiqh", title: "Fiqh of Worship", available: false },
-  { id: "seerah", title: "Seerah of the Prophet ﷺ", available: false },
-  { id: "usul", title: "Uṣūl al-Tafsīr", available: false },
-  { id: "hadith", title: "Sciences of Ḥadīth", available: false },
-  { id: "akhlaq", title: "Akhlāq & the Purified Heart", available: false },
+  { id: "tawhid", title: "Belajar Tauhid", available: true },
+  { id: "mengenal-allah", title: "Mengenal Allah", available: false },
+  { id: "mengenal-rasul", title: "Mengenal Rasulullah ﷺ", available: false },
+  { id: "mengenal-islam", title: "Mengenal Agama Islam", available: false },
+  { id: "hari-akhir", title: "Beriman Kepada Hari Akhir", available: false },
+  { id: "malaikat", title: "Beriman Kepada Malaikat", available: false },
 ];
 
 export const Route = createFileRoute("/")({

@@ -56,9 +56,8 @@ export function Workspace({ studyMode, active, setActive, completed, toggleCompl
                         >
                           <motion.span
                             animate={{ scale: done ? 1 : 0.85 }}
-                            className={`h-3.5 w-3.5 rounded-sm hairline border flex items-center justify-center transition-colors ${
-                              done ? "bg-ink border-ink" : "border-ink-faint group-hover:border-ink"
-                            }`}
+                            className={`h-3.5 w-3.5 rounded-sm hairline border flex items-center justify-center transition-colors ${done ? "bg-ink border-ink" : "border-ink-faint group-hover:border-ink"
+                              }`}
                           >
                             {done && <Check className="h-2.5 w-2.5 text-paper" strokeWidth={3} />}
                           </motion.span>
@@ -71,9 +70,8 @@ export function Workspace({ studyMode, active, setActive, completed, toggleCompl
                             {String(l.id).padStart(2, "0")}
                           </span>
                           <span
-                            className={`leading-tight transition-colors ${
-                              isActive ? "text-ink font-medium" : "text-ink-muted group-hover:text-ink"
-                            } ${done ? "line-through decoration-ink-faint" : ""}`}
+                            className={`leading-tight transition-colors ${isActive ? "text-ink font-medium" : "text-ink-muted group-hover:text-ink"
+                              } ${done ? "line-through decoration-ink-faint" : ""}`}
                           >
                             {l.title}
                           </span>

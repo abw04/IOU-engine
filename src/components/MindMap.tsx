@@ -1,135 +1,371 @@
-import { motion } from "framer-motion";
-import { useMemo } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useState } from "react";
+import { lessons } from "@/lib/course-data";
+import { courseMetadata } from "@/lib/courses/tauhid";
 
-const branches = [
-  {
-    label: "Foundations",
-    range: "01–08",
-    nodes: ["Definition", "Lexical roots", "Categories", "Scope"],
-  },
-  {
-    label: "Three Categories",
-    range: "09–17",
-    nodes: ["Rubūbiyyah", "Ulūhiyyah", "Asmāʾ wa-Ṣifāt", "Proofs"],
-  },
-  {
-    label: "Application",
-    range: "18–25",
-    nodes: ["Doubts", "Daily life", "The heart", "Synthesis"],
-  },
+const arcs = courseMetadata.arcs;
+
+// Map arc ranges to lesson IDs
+function parseRange(range: string): [number, number] {
+  const [a, b] = range.replace(/–/g, "-").split("-").map(Number);
+  return [a, b];
+}
+
+// Arc color accents (muted, elegant)
+const arcAccents = [
+  { bg: "oklch(0.94 0.02 80)", border: "oklch(0.82 0.04 80)", dot: "oklch(0.55 0.08 80)" },
+  { bg: "oklch(0.94 0.02 25)", border: "oklch(0.82 0.04 25)", dot: "oklch(0.55 0.12 25)" },
+  { bg: "oklch(0.94 0.02 160)", border: "oklch(0.82 0.04 160)", dot: "oklch(0.55 0.1 160)" },
 ];
 
-export function MindMap() {
-  const W = 1200, H = 480, cx = W / 2, cy = H / 2;
-  const points = useMemo(() => {
-    return branches.map((b, i) => {
-      const angle = (-Math.PI / 2) + (i - 1) * (Math.PI / 2.2);
-      const r = 180;
-      const x = cx + Math.cos(angle) * r;
-      const y = cy + Math.sin(angle) * r * 0.7;
-      const leaves = b.nodes.map((n, j) => {
-        const a = angle + (j - (b.nodes.length - 1) / 2) * 0.32;
-        const lr = 170;
-        return {
-          name: n,
-          x: x + Math.cos(a) * lr,
-          y: y + Math.sin(a) * lr * 0.55,
-        };
-      });
-      return { ...b, x, y, leaves };
-    });
-  }, []);
+type CourseOverviewProps = {
+  completed?: Set<number>;
+  onJumpLesson?: (id: number) => void;
+};
+
+export function MindMap({ completed = new Set(), onJumpLesson }: CourseOverviewProps) {
+  const [expandedArc, setExpandedArc] = useState<number | null>(null);
 
   return (
     <section className="border-t border-rule">
       <div className="mx-auto max-w-[1400px] px-6 lg:px-10 py-24">
-        <div className="flex items-baseline justify-between mb-10">
+        {/* Header */}
+        <div className="flex items-baseline justify-between mb-14">
           <div>
             <div className="text-[11px] uppercase tracking-[0.22em] text-ink-faint mb-3">
-              § II — Mental Model
+              § II — Ikhtisar Silsilah
             </div>
-            <h2 className="font-serif text-4xl md:text-5xl">How the course breathes.</h2>
+            <h2 className="font-serif text-4xl md:text-5xl">Tiga fase perjalanan.</h2>
           </div>
           <div className="hidden md:block text-xs text-ink-muted max-w-xs text-right">
-            Three arcs. Twenty-five halaqāt. One thread connecting definition, evidence, and application.
+            Dua puluh lima halaqah dalam tiga fase. Klik fase untuk melihat ringkasan setiap halaqah.
           </div>
         </div>
 
-        <div className="hairline border border-rule rounded-lg bg-card overflow-hidden">
-          <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto block">
-            {/* center */}
-            <motion.circle
-              cx={cx} cy={cy} r="6" fill="var(--ink)"
-              initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }}
-              transition={{ type: "spring", stiffness: 300, damping: 22 }}
-            />
-            <motion.text
-              x={cx} y={cy + 28} textAnchor="middle"
-              className="font-serif fill-ink"
-              style={{ fontSize: 18 }}
-              initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-            >
-              Tawḥīd
-            </motion.text>
+        {/* ── Course Synopsis ── */}
+        <motion.div
+          className="mb-16"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
+        >
+          {/* Thesis */}
+          <div className="max-w-3xl mb-12">
+            <p className="text-lg md:text-xl leading-relaxed text-ink-muted">
+              Silsilah ini membawa seorang Muslim melalui satu perjalanan utuh:{" "}
+              <em className="text-ink font-serif">memahami mengapa Tauhid adalah tujuan penciptaan</em>,{" "}
+              mengenali jenis-jenis kesyirikan yang sering tidak disadari,{" "}
+              lalu menyempurnakan ibadah hati agar Tauhid benar-benar hidup dalam keseharian.
+            </p>
+          </div>
 
-            {points.map((p, i) => (
-              <g key={p.label}>
-                <motion.path
-                  d={`M ${cx} ${cy} Q ${(cx + p.x) / 2} ${cy} ${p.x} ${p.y}`}
-                  stroke="var(--ink-faint)" strokeWidth="0.75" fill="none"
-                  initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }}
-                  transition={{ duration: 0.9, delay: 0.2 + i * 0.15, ease: [0.2, 0.8, 0.2, 1] }}
-                />
-                <motion.circle
-                  cx={p.x} cy={p.y} r="4" fill="var(--ink)"
-                  initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }}
-                  transition={{ type: "spring", stiffness: 280, damping: 20, delay: 0.5 + i * 0.15 }}
-                />
-                <motion.text
-                  x={p.x} y={p.y - 16} textAnchor="middle"
-                  className="font-serif fill-ink" style={{ fontSize: 16 }}
-                  initial={{ opacity: 0, y: p.y - 8 }} whileInView={{ opacity: 1, y: p.y - 16 }} viewport={{ once: true }}
-                  transition={{ delay: 0.6 + i * 0.15 }}
-                >
-                  {p.label}
-                </motion.text>
-                <motion.text
-                  x={p.x} y={p.y + 22} textAnchor="middle"
-                  className="fill-ink-faint font-mono" style={{ fontSize: 10, letterSpacing: "0.15em" }}
-                  initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
-                  transition={{ delay: 0.7 + i * 0.15 }}
-                >
-                  {p.range}
-                </motion.text>
+          {/* Journey Flow — horizontal phases */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-0 relative">
+            {/* Connecting line (desktop) */}
+            <div className="hidden md:block absolute top-[28px] left-[16.67%] right-[16.67%] h-px bg-rule z-0" />
 
-                {p.leaves.map((l, j) => (
-                  <g key={l.name}>
-                    <motion.line
-                      x1={p.x} y1={p.y} x2={l.x} y2={l.y}
-                      stroke="var(--rule)" strokeWidth="0.5"
-                      initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }}
-                      transition={{ duration: 0.6, delay: 0.8 + i * 0.15 + j * 0.06 }}
-                    />
-                    <motion.circle
-                      cx={l.x} cy={l.y} r="2" fill="var(--ink-muted)"
-                      initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }}
-                      transition={{ delay: 1 + i * 0.15 + j * 0.06 }}
-                    />
-                    <motion.text
-                      x={l.x} y={l.y + (l.y > cy ? 16 : -10)} textAnchor="middle"
-                      className="fill-ink-muted" style={{ fontSize: 11 }}
-                      initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
-                      transition={{ delay: 1.05 + i * 0.15 + j * 0.06 }}
+            {[
+              {
+                phase: "01",
+                title: "Mengapa & Apa",
+                range: "Halaqah 01–08",
+                summary:
+                  "Menanamkan urgensi Tauhid: ia adalah tujuan penciptaan, syarat masuk Surga, dan pelindung dari kekalnya adzab. Kemudian mendefinisikan makna Tauhid dan bahaya-bahaya yang paling dekat (jimat, tabarruk).",
+                keywords: ["Tujuan Penciptaan", "Syarat Surga", "Bahaya Syirik", "Taubat", "Makna Tauhid"],
+              },
+              {
+                phase: "02",
+                title: "Mengenali Jerat",
+                range: "Halaqah 09–17",
+                summary:
+                  "Membedah satu per satu pintu kesyirikan yang tersebar di masyarakat: menyembelih untuk selain Allāh, nadzar, ruqyah syirik, berdoa ke kuburan, sihir, perdukunan, dan merasa sial — agar bisa menjauhinya dengan ilmu.",
+                keywords: ["Sembelihan", "Nadzar", "Ruqyah", "Sihir", "Perdukunan", "Tathayyur"],
+              },
+              {
+                phase: "03",
+                title: "Menyempurnakan Hati",
+                range: "Halaqah 18–25",
+                summary:
+                  "Beralih ke ibadah batin: memurnikan cinta, takut, dan harap hanya kepada Allāh. Meluruskan ketaatan kepada ulama, menyandarkan nikmat kepada Pemberinya, dan menutup dengan ridha terhadap hukum Allāh.",
+                keywords: ["Cinta", "Takut", "Riya'", "Tawakkal", "Ridha"],
+              },
+            ].map((p, i) => (
+              <motion.div
+                key={p.phase}
+                className="relative z-10 px-4 md:px-6 mb-8 md:mb-0"
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.15 + i * 0.12 }}
+              >
+                {/* Phase dot */}
+                <div className="flex items-center gap-3 mb-4">
+                  <div
+                    className="w-[14px] h-[14px] rounded-full border-2 flex-shrink-0"
+                    style={{
+                      borderColor: arcAccents[i].dot,
+                      backgroundColor: arcAccents[i].bg,
+                    }}
+                  />
+                  <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+                    Fase {p.phase} · {p.range}
+                  </span>
+                </div>
+
+                {/* Phase content */}
+                <h3 className="font-serif text-xl md:text-2xl mb-3">{p.title}</h3>
+                <p className="text-[13px] leading-relaxed text-ink-muted mb-4">
+                  {p.summary}
+                </p>
+
+                {/* Keyword pills */}
+                <div className="flex flex-wrap gap-1.5">
+                  {p.keywords.map((k) => (
+                    <span
+                      key={k}
+                      className="inline-block text-[10px] font-mono px-2 py-0.5 rounded-full border border-rule text-ink-faint"
                     >
-                      {l.name}
-                    </motion.text>
-                  </g>
-                ))}
-              </g>
+                      {k}
+                    </span>
+                  ))}
+                </div>
+              </motion.div>
             ))}
-          </svg>
+          </div>
+
+          {/* Benang Merah — the red thread */}
+          <motion.div
+            className="mt-12 px-5 py-5 rounded-lg border border-rule bg-card relative overflow-hidden"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.6 }}
+          >
+            {/* Decorative left accent */}
+            <div
+              className="absolute left-0 top-0 bottom-0 w-[3px]"
+              style={{ backgroundColor: arcAccents[0].dot }}
+            />
+            <div className="pl-4">
+              <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-ink-faint mb-2">
+                Benang Merah
+              </div>
+              <p className="text-sm md:text-base leading-relaxed text-ink-muted max-w-4xl">
+                Tauhid bukan sekadar teori — ia dimulai dari{" "}
+                <strong className="text-ink font-medium">keyakinan</strong> (bahwa hanya Allāh yang berhak disembah),
+                diuji dengan <strong className="text-ink font-medium">pengetahuan</strong> (mengenali bentuk-bentuk syirik
+                yang tersembunyi di sekitar kita), dan disempurnakan melalui{" "}
+                <strong className="text-ink font-medium">amalan hati</strong> (cinta, takut, harap, dan tawakkal yang
+                murni hanya kepada Allāh ﷻ). Ketiga fase ini membentuk satu bangunan Tauhid yang utuh.
+              </p>
+            </div>
+          </motion.div>
+        </motion.div>
+
+        {/* ── Three Arc Cards ── */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {arcs.map((arc, i) => {
+            const [start, end] = parseRange(arc.range);
+            const arcLessons = lessons.filter(l => l.id >= start && l.id <= end);
+            const completedCount = arcLessons.filter(l => completed.has(l.id)).length;
+            const isExpanded = expandedArc === i;
+            const accent = arcAccents[i];
+
+            return (
+              <motion.div
+                key={arc.label}
+                layout
+                className={`rounded-lg border overflow-hidden transition-colors duration-300 ${
+                  isExpanded
+                    ? "md:col-span-3"
+                    : ""
+                }`}
+                style={{
+                  borderColor: isExpanded ? accent.border : "var(--rule)",
+                  backgroundColor: isExpanded ? accent.bg : "var(--card)",
+                }}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: i * 0.1, ease: [0.2, 0.8, 0.2, 1] }}
+              >
+                {/* Arc Header — always visible */}
+                <button
+                  onClick={() => setExpandedArc(isExpanded ? null : i)}
+                  className="w-full text-left px-6 py-5 group cursor-pointer"
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-3 mb-2">
+                        <span
+                          className="inline-block w-2.5 h-2.5 rounded-full flex-shrink-0"
+                          style={{ backgroundColor: accent.dot }}
+                        />
+                        <span className="font-mono text-[10px] tracking-[0.15em] text-ink-faint uppercase">
+                          Halaqah {arc.range}
+                        </span>
+                      </div>
+                      <h3 className="font-serif text-2xl md:text-3xl leading-tight mb-2">
+                        {arc.label}
+                      </h3>
+                      <p className="text-sm text-ink-muted leading-relaxed max-w-md">
+                        {arc.description}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-col items-end gap-2 ml-4 flex-shrink-0">
+                      {/* Progress ring */}
+                      <svg width="40" height="40" viewBox="0 0 40 40" className="mt-1">
+                        <circle
+                          cx="20" cy="20" r="16"
+                          fill="none"
+                          stroke="var(--rule)"
+                          strokeWidth="2"
+                        />
+                        <motion.circle
+                          cx="20" cy="20" r="16"
+                          fill="none"
+                          stroke={accent.dot}
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeDasharray={`${2 * Math.PI * 16}`}
+                          initial={{ strokeDashoffset: 2 * Math.PI * 16 }}
+                          whileInView={{
+                            strokeDashoffset:
+                              2 * Math.PI * 16 * (1 - completedCount / arcLessons.length),
+                          }}
+                          viewport={{ once: true }}
+                          transition={{ duration: 1, delay: 0.3 + i * 0.15, ease: [0.2, 0.8, 0.2, 1] }}
+                          transform="rotate(-90 20 20)"
+                        />
+                        <text
+                          x="20" y="20"
+                          textAnchor="middle"
+                          dominantBaseline="central"
+                          className="fill-ink font-mono"
+                          style={{ fontSize: 10 }}
+                        >
+                          {completedCount}/{arcLessons.length}
+                        </text>
+                      </svg>
+
+                      {/* Expand indicator */}
+                      <motion.span
+                        animate={{ rotate: isExpanded ? 180 : 0 }}
+                        transition={{ duration: 0.3 }}
+                        className="text-ink-faint text-lg leading-none"
+                      >
+                        ↓
+                      </motion.span>
+                    </div>
+                  </div>
+                </button>
+
+                {/* Expanded Lessons List */}
+                <AnimatePresence>
+                  {isExpanded && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="px-6 pb-6 pt-2">
+                        <div className="h-px w-full mb-5" style={{ backgroundColor: accent.border }} />
+                        
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                          {arcLessons.map((lesson, j) => {
+                            const isDone = completed.has(lesson.id);
+                            return (
+                              <motion.button
+                                key={lesson.id}
+                                initial={{ opacity: 0, y: 12 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.35, delay: j * 0.04 }}
+                                onClick={() => onJumpLesson?.(lesson.id)}
+                                className={`text-left p-4 rounded-md border transition-all duration-200 group cursor-pointer ${
+                                  isDone
+                                    ? "bg-paper/60 border-rule/60"
+                                    : "bg-paper border-rule hover:border-ink-faint"
+                                }`}
+                                style={{
+                                  backgroundColor: isDone ? "var(--paper)" : "var(--paper)",
+                                }}
+                              >
+                                {/* Lesson number + status */}
+                                <div className="flex items-center gap-2 mb-2">
+                                  <span className="font-mono text-[10px] tracking-wider text-ink-faint">
+                                    {String(lesson.id).padStart(2, "0")}
+                                  </span>
+                                  {isDone && (
+                                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-success/15 text-success font-mono">
+                                      ✓
+                                    </span>
+                                  )}
+                                </div>
+
+                                {/* Title */}
+                                <h4 className="font-serif text-base leading-snug mb-2 group-hover:text-ink transition-colors">
+                                  {lesson.title}
+                                </h4>
+
+                                {/* Key Takeaway */}
+                                <p className="text-[11px] leading-relaxed text-ink-muted line-clamp-2">
+                                  {lesson.keyTakeaway}
+                                </p>
+
+                                {/* Stats row */}
+                                <div className="flex items-center gap-3 mt-3 text-[10px] font-mono text-ink-faint">
+                                  <span>{lesson.dalils.length} dalil</span>
+                                  <span className="h-0.5 w-0.5 rounded-full bg-ink-faint" />
+                                  <span>{lesson.quiz.length} soal</span>
+                                </div>
+                              </motion.button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
+            );
+          })}
         </div>
+
+        {/* Summary stats bar */}
+        <motion.div
+          className="mt-8 flex items-center justify-between px-5 py-4 rounded-lg border border-rule bg-card"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.5 }}
+        >
+          <div className="flex items-center gap-6 text-[11px] font-mono text-ink-muted">
+            <span>
+              <strong className="text-ink font-medium">{lessons.length}</strong> halaqah
+            </span>
+            <span className="h-3 w-px bg-rule" />
+            <span>
+              <strong className="text-ink font-medium">
+                {lessons.reduce((s, l) => s + l.dalils.length, 0)}
+              </strong>{" "}
+              dalil
+            </span>
+            <span className="h-3 w-px bg-rule" />
+            <span>
+              <strong className="text-ink font-medium">
+                {lessons.reduce((s, l) => s + l.quiz.length, 0)}
+              </strong>{" "}
+              soal latihan
+            </span>
+          </div>
+          <div className="text-[11px] text-ink-faint hidden sm:block">
+            Klik halaqah untuk langsung belajar →
+          </div>
+        </motion.div>
       </div>
     </section>
   );
