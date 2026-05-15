@@ -1,21 +1,29 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { SmoothScroll } from "@/components/SmoothScroll";
-import { Header } from "@/components/Header";
-import { Hero } from "@/components/Hero";
-import { MindMap } from "@/components/MindMap";
-import { Workspace } from "@/components/Workspace";
-import { TestingGround } from "@/components/TestingGround";
-import { Footer } from "@/components/Footer";
-import { CommandPalette } from "@/components/CommandPalette";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
+
+type Silsilah = {
+  id: string;
+  title: string;
+  available: boolean;
+};
+
+const silsilahs: Silsilah[] = [
+  { id: "tawhid", title: "The Foundations of Tawḥīd", available: true },
+  { id: "fiqh", title: "Fiqh of Worship", available: false },
+  { id: "seerah", title: "Seerah of the Prophet ﷺ", available: false },
+  { id: "usul", title: "Uṣūl al-Tafsīr", available: false },
+  { id: "hadith", title: "Sciences of Ḥadīth", available: false },
+  { id: "akhlaq", title: "Akhlāq & the Purified Heart", available: false },
+];
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "HSI Revision Engine — Foundations of Tawḥīd" },
-      { name: "description", content: "A calm, offline-first study companion. 25 halaqāt, flashcards, and active recall — typeset like a digital manuscript." },
-      { property: "og:title", content: "HSI Revision Engine" },
-      { property: "og:description", content: "Offline-first study companion for the Foundations of Tawḥīd." },
+      { title: "HSI Revision Engine — The Index" },
+      { name: "description", content: "A calm, distraction-free library of Islamic study courses. Choose a Silsilah to begin." },
+      { property: "og:title", content: "HSI Revision Engine — The Index" },
+      { property: "og:description", content: "A calm library of Islamic study courses. Choose a Silsilah." },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -26,68 +34,156 @@ export const Route = createFileRoute("/")({
       },
     ],
   }),
-  component: Index,
+  component: IndexFoyer,
 });
 
-function Index() {
-  const [studyMode, setStudyMode] = useState(false);
-  const [active, setActive] = useState(1);
-  const [completed, setCompleted] = useState<Set<number>>(new Set([1, 2, 3, 4, 5, 6, 7]));
-  const [paletteOpen, setPaletteOpen] = useState(false);
+function IndexFoyer() {
+  const navigate = useNavigate();
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState<string | null>(null);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setPaletteOpen((o) => !o);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  const toggleComplete = (id: number) => {
-    setCompleted((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
-
-  const jumpToLesson = (id: number) => {
-    setActive(id);
+  const handleSelect = (s: Silsilah) => {
+    if (!s.available || leaving) return;
+    setLeaving(s.id);
+    // Let the exit animation breathe, then navigate.
     setTimeout(() => {
-      document.getElementById("workspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 50);
+      navigate({ to: "/course/$courseId", params: { courseId: s.id } });
+    }, 850);
   };
 
   return (
-    <div className="bg-paper text-ink min-h-screen">
-      <SmoothScroll />
-      <Header
-        studyMode={studyMode}
-        onToggleStudyMode={() => setStudyMode((s) => !s)}
-        onOpenSearch={() => setPaletteOpen(true)}
-      />
-      <main>
-        <Hero progress={completed.size / 25} />
-        <MindMap />
-        <Workspace
-          studyMode={studyMode}
-          active={active}
-          setActive={setActive}
-          completed={completed}
-          toggleComplete={toggleComplete}
-        />
-        <TestingGround />
-      </main>
-      <Footer />
-      <CommandPalette
-        open={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
-        onJumpLesson={jumpToLesson}
-      />
+    <div className="bg-paper text-ink min-h-screen overflow-hidden">
+      <AnimatePresence mode="wait">
+        {!leaving && (
+          <motion.main
+            key="foyer"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, scale: 0.94, filter: "blur(6px)" }}
+            transition={{ duration: 0.85, ease: [0.2, 0.8, 0.2, 1] }}
+            className="relative min-h-screen flex flex-col"
+          >
+            {/* top mark */}
+            <motion.header
+              initial={{ y: -12, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
+              className="px-8 lg:px-14 pt-10 flex items-center justify-between"
+            >
+              <div className="flex items-center gap-2 text-sm">
+                <div className="h-7 w-7 rounded-sm bg-ink text-paper grid place-items-center font-serif text-base">
+                  ḥ
+                </div>
+                <span className="font-serif text-lg leading-none">HSI</span>
+              </div>
+              <div className="text-[11px] uppercase tracking-[0.24em] text-ink-faint font-mono">
+                The Index · MMXXVI
+              </div>
+            </motion.header>
+
+            {/* eyebrow */}
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.25, duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
+              className="mt-24 lg:mt-28 flex items-center justify-center gap-3 text-[11px] uppercase tracking-[0.32em] text-ink-faint"
+            >
+              <span className="h-px w-10 bg-ink-faint" />
+              A Library of Silsilahs
+              <span className="h-px w-10 bg-ink-faint" />
+            </motion.div>
+
+            {/* the index list */}
+            <section
+              onMouseLeave={() => setHovered(null)}
+              className="flex-1 flex items-start justify-center pt-10 pb-24 px-6"
+            >
+              <ol className="w-full max-w-5xl">
+                {silsilahs.map((s, i) => {
+                  const dimmed = hovered !== null && hovered !== s.id;
+                  return (
+                    <motion.li
+                      key={s.id}
+                      initial={{ y: 32, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      transition={{
+                        delay: 0.35 + i * 0.07,
+                        duration: 0.9,
+                        ease: [0.2, 0.8, 0.2, 1],
+                      }}
+                      className="border-b border-rule last:border-b-0"
+                    >
+                      <button
+                        onMouseEnter={() => setHovered(s.id)}
+                        onFocus={() => setHovered(s.id)}
+                        onBlur={() => setHovered(null)}
+                        onClick={() => handleSelect(s)}
+                        disabled={!s.available}
+                        className="group w-full text-center py-7 lg:py-9 outline-none disabled:cursor-not-allowed"
+                      >
+                        <motion.span
+                          animate={{
+                            opacity: dimmed ? 0.18 : 1,
+                            filter: dimmed ? "blur(1.5px)" : "blur(0px)",
+                          }}
+                          transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}
+                          className="font-serif italic text-[clamp(2.4rem,7vw,6rem)] leading-[0.95] tracking-tight inline-flex items-baseline gap-6"
+                        >
+                          <span className="font-mono not-italic text-[11px] tracking-[0.24em] text-ink-faint translate-y-[-1.2em] inline-block">
+                            {String(i + 1).padStart(2, "0")}
+                          </span>
+                          <span className="relative">
+                            {s.title}
+                            {!s.available && (
+                              <span className="ml-3 align-middle font-sans not-italic text-[10px] uppercase tracking-[0.28em] text-ink-faint">
+                                · forthcoming
+                              </span>
+                            )}
+                          </span>
+                        </motion.span>
+                      </button>
+                    </motion.li>
+                  );
+                })}
+              </ol>
+            </section>
+
+            {/* footer mark */}
+            <motion.footer
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1, duration: 0.8 }}
+              className="px-8 lg:px-14 pb-8 flex items-center justify-between text-[11px] uppercase tracking-[0.24em] text-ink-faint font-mono"
+            >
+              <span>Hover to focus · Click to enter</span>
+              <span>Vol. I</span>
+            </motion.footer>
+          </motion.main>
+        )}
+      </AnimatePresence>
+
+      {/* Reveal of the chosen title as the page settles into the course */}
+      <AnimatePresence>
+        {leaving && (
+          <motion.div
+            key="reveal"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
+            className="fixed inset-0 grid place-items-center bg-paper z-50 pointer-events-none"
+          >
+            <motion.span
+              initial={{ y: 20, opacity: 0, filter: "blur(8px)" }}
+              animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
+              transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
+              className="font-serif italic text-[clamp(2rem,5vw,4rem)] text-ink"
+            >
+              {silsilahs.find((s) => s.id === leaving)?.title}
+            </motion.span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
