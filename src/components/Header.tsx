@@ -26,11 +26,29 @@ export function Header({ onOpenSearch }: Props) {
       <div className="mx-auto max-w-[1400px] px-6 lg:px-10 h-16 flex items-center gap-6">
         {/* Logo + course dropdown */}
         <div className="flex items-center gap-2 text-sm">
-          <Link to="/" className="group flex items-center gap-2 outline-none">
-            <div className="h-7 w-7 rounded-sm bg-ink text-paper grid place-items-center font-serif text-base">
-              ḥ
+          <Link to="/" className="group flex items-center outline-none">
+            {/* We use an img tag for the provided logo. */}
+            <div className="relative flex items-center justify-center">
+              <img 
+                src="/logo.png" 
+                alt="HSI Learning Engine" 
+                className="h-8 w-auto object-contain transition-opacity group-hover:opacity-80"
+                onError={(e) => {
+                  // Fallback to composite lucide icon if the image file isn't in the public folder yet
+                  e.currentTarget.style.display = 'none';
+                  e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                }}
+              />
+              <div className="hidden h-7 w-7 text-ink relative flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="absolute">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                </svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="absolute mt-1">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </div>
             </div>
-            <span className="font-serif text-lg leading-none group-hover:text-ink-muted transition-colors">HSI</span>
           </Link>
           <span className="text-ink-faint">/</span>
           <button className="group flex items-center gap-2 outline-none">
