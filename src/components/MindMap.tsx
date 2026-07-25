@@ -1,9 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
-import { lessons } from "@/lib/course-data";
-import { courseMetadata } from "@/lib/courses/tauhid";
-
-const arcs = courseMetadata.arcs;
+import type { CourseData } from "@/lib/course-data";
 
 // Map arc ranges to lesson IDs
 function parseRange(range: string): [number, number] {
@@ -19,12 +16,15 @@ const arcAccents = [
 ];
 
 type CourseOverviewProps = {
+  course: CourseData;
   completed?: Set<number>;
   onJumpLesson?: (id: number) => void;
 };
 
-export function MindMap({ completed = new Set(), onJumpLesson }: CourseOverviewProps) {
+export function MindMap({ course, completed = new Set(), onJumpLesson }: CourseOverviewProps) {
   const [expandedArc, setExpandedArc] = useState<number | null>(null);
+  const { lessons, metadata } = course;
+  const arcs = metadata.arcs;
 
   return (
     <section className="border-t border-rule">
@@ -33,12 +33,12 @@ export function MindMap({ completed = new Set(), onJumpLesson }: CourseOverviewP
         <div className="flex items-baseline justify-between mb-14">
           <div>
             <div className="text-[11px] uppercase tracking-[0.22em] text-ink-faint mb-3">
-              § II — Ikhtisar Silsilah
+              § II — Course overview
             </div>
-            <h2 className="font-serif text-4xl md:text-5xl">Tiga fase perjalanan.</h2>
+            <h2 className="font-serif text-4xl md:text-5xl">Three phases of study.</h2>
           </div>
           <div className="hidden md:block text-xs text-ink-muted max-w-xs text-right">
-            Dua puluh lima halaqah dalam tiga fase. Klik fase untuk melihat ringkasan setiap halaqah.
+            {metadata.totalLessons} lectures in three phases. Click a phase to browse its lectures.
           </div>
         </div>
 
@@ -53,10 +53,7 @@ export function MindMap({ completed = new Set(), onJumpLesson }: CourseOverviewP
           {/* Thesis */}
           <div className="max-w-3xl mb-12">
             <p className="text-lg md:text-xl leading-relaxed text-ink-muted">
-              Silsilah ini membawa seorang Muslim melalui satu perjalanan utuh:{" "}
-              <em className="text-ink font-serif">memahami mengapa Tauhid adalah tujuan penciptaan</em>,{" "}
-              mengenali jenis-jenis kesyirikan yang sering tidak disadari,{" "}
-              lalu menyempurnakan ibadah hati agar Tauhid benar-benar hidup dalam keseharian.
+              {metadata.description}
             </p>
           </div>
 
@@ -65,34 +62,9 @@ export function MindMap({ completed = new Set(), onJumpLesson }: CourseOverviewP
             {/* Connecting line (desktop) */}
             <div className="hidden md:block absolute top-[28px] left-[16.67%] right-[16.67%] h-px bg-rule z-0" />
 
-            {[
-              {
-                phase: "01",
-                title: "Mengapa & Apa",
-                range: "Halaqah 01–08",
-                summary:
-                  "Menanamkan urgensi Tauhid: ia adalah tujuan penciptaan, syarat masuk Surga, dan pelindung dari kekalnya adzab. Kemudian mendefinisikan makna Tauhid dan bahaya-bahaya yang paling dekat (jimat, tabarruk).",
-                keywords: ["Tujuan Penciptaan", "Syarat Surga", "Bahaya Syirik", "Taubat", "Makna Tauhid"],
-              },
-              {
-                phase: "02",
-                title: "Mengenali Jerat",
-                range: "Halaqah 09–17",
-                summary:
-                  "Membedah satu per satu pintu kesyirikan yang tersebar di masyarakat: menyembelih untuk selain Allāh, nadzar, ruqyah syirik, berdoa ke kuburan, sihir, perdukunan, dan merasa sial — agar bisa menjauhinya dengan ilmu.",
-                keywords: ["Sembelihan", "Nadzar", "Ruqyah", "Sihir", "Perdukunan", "Tathayyur"],
-              },
-              {
-                phase: "03",
-                title: "Menyempurnakan Hati",
-                range: "Halaqah 18–25",
-                summary:
-                  "Beralih ke ibadah batin: memurnikan cinta, takut, dan harap hanya kepada Allāh. Meluruskan ketaatan kepada ulama, menyandarkan nikmat kepada Pemberinya, dan menutup dengan ridha terhadap hukum Allāh.",
-                keywords: ["Cinta", "Takut", "Riya'", "Tawakkal", "Ridha"],
-              },
-            ].map((p, i) => (
+            {arcs.map((p, i) => (
               <motion.div
-                key={p.phase}
+                key={p.label}
                 className="relative z-10 px-4 md:px-6 mb-8 md:mb-0"
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -109,27 +81,13 @@ export function MindMap({ completed = new Set(), onJumpLesson }: CourseOverviewP
                     }}
                   />
                   <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
-                    Fase {p.phase} · {p.range}
+                    Phase {String(i + 1).padStart(2, "0")} · Lectures {p.range}
                   </span>
                 </div>
 
                 {/* Phase content */}
-                <h3 className="font-serif text-xl md:text-2xl mb-3">{p.title}</h3>
-                <p className="text-[13px] leading-relaxed text-ink-muted mb-4">
-                  {p.summary}
-                </p>
-
-                {/* Keyword pills */}
-                <div className="flex flex-wrap gap-1.5">
-                  {p.keywords.map((k) => (
-                    <span
-                      key={k}
-                      className="inline-block text-[10px] font-mono px-2 py-0.5 rounded-full border border-rule text-ink-faint"
-                    >
-                      {k}
-                    </span>
-                  ))}
-                </div>
+                <h3 className="font-serif text-xl md:text-2xl mb-3">{p.label}</h3>
+                <p className="text-[13px] leading-relaxed text-ink-muted">{p.description}</p>
               </motion.div>
             ))}
           </div>
@@ -149,15 +107,10 @@ export function MindMap({ completed = new Set(), onJumpLesson }: CourseOverviewP
             />
             <div className="pl-4">
               <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-ink-faint mb-2">
-                Benang Merah
+                Through-line
               </div>
               <p className="text-sm md:text-base leading-relaxed text-ink-muted max-w-4xl">
-                Tauhid bukan sekadar teori — ia dimulai dari{" "}
-                <strong className="text-ink font-medium">keyakinan</strong> (bahwa hanya Allāh yang berhak disembah),
-                diuji dengan <strong className="text-ink font-medium">pengetahuan</strong> (mengenali bentuk-bentuk syirik
-                yang tersembunyi di sekitar kita), dan disempurnakan melalui{" "}
-                <strong className="text-ink font-medium">amalan hati</strong> (cinta, takut, harap, dan tawakkal yang
-                murni hanya kepada Allāh ﷻ). Ketiga fase ini membentuk satu bangunan Tauhid yang utuh.
+                {metadata.description}
               </p>
             </div>
           </motion.div>
@@ -167,8 +120,8 @@ export function MindMap({ completed = new Set(), onJumpLesson }: CourseOverviewP
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {arcs.map((arc, i) => {
             const [start, end] = parseRange(arc.range);
-            const arcLessons = lessons.filter(l => l.id >= start && l.id <= end);
-            const completedCount = arcLessons.filter(l => completed.has(l.id)).length;
+            const arcLessons = lessons.filter((l) => l.id >= start && l.id <= end);
+            const completedCount = arcLessons.filter((l) => completed.has(l.id)).length;
             const isExpanded = expandedArc === i;
             const accent = arcAccents[i];
 
@@ -177,9 +130,7 @@ export function MindMap({ completed = new Set(), onJumpLesson }: CourseOverviewP
                 key={arc.label}
                 layout
                 className={`rounded-lg border overflow-hidden transition-colors duration-300 ${
-                  isExpanded
-                    ? "md:col-span-3"
-                    : ""
+                  isExpanded ? "md:col-span-3" : ""
                 }`}
                 style={{
                   borderColor: isExpanded ? accent.border : "var(--rule)",
@@ -203,7 +154,7 @@ export function MindMap({ completed = new Set(), onJumpLesson }: CourseOverviewP
                           style={{ backgroundColor: accent.dot }}
                         />
                         <span className="font-mono text-[10px] tracking-[0.15em] text-ink-faint uppercase">
-                          Halaqah {arc.range}
+                          Lectures {arc.range}
                         </span>
                       </div>
                       <h3 className="font-serif text-2xl md:text-3xl leading-tight mb-2">
@@ -218,13 +169,17 @@ export function MindMap({ completed = new Set(), onJumpLesson }: CourseOverviewP
                       {/* Progress ring */}
                       <svg width="40" height="40" viewBox="0 0 40 40" className="mt-1">
                         <circle
-                          cx="20" cy="20" r="16"
+                          cx="20"
+                          cy="20"
+                          r="16"
                           fill="none"
                           stroke="var(--rule)"
                           strokeWidth="2"
                         />
                         <motion.circle
-                          cx="20" cy="20" r="16"
+                          cx="20"
+                          cy="20"
+                          r="16"
                           fill="none"
                           stroke={accent.dot}
                           strokeWidth="2"
@@ -236,11 +191,16 @@ export function MindMap({ completed = new Set(), onJumpLesson }: CourseOverviewP
                               2 * Math.PI * 16 * (1 - completedCount / arcLessons.length),
                           }}
                           viewport={{ once: true }}
-                          transition={{ duration: 1, delay: 0.3 + i * 0.15, ease: [0.2, 0.8, 0.2, 1] }}
+                          transition={{
+                            duration: 1,
+                            delay: 0.3 + i * 0.15,
+                            ease: [0.2, 0.8, 0.2, 1],
+                          }}
                           transform="rotate(-90 20 20)"
                         />
                         <text
-                          x="20" y="20"
+                          x="20"
+                          y="20"
                           textAnchor="middle"
                           dominantBaseline="central"
                           className="fill-ink font-mono"
@@ -273,8 +233,11 @@ export function MindMap({ completed = new Set(), onJumpLesson }: CourseOverviewP
                       className="overflow-hidden"
                     >
                       <div className="px-6 pb-6 pt-2">
-                        <div className="h-px w-full mb-5" style={{ backgroundColor: accent.border }} />
-                        
+                        <div
+                          className="h-px w-full mb-5"
+                          style={{ backgroundColor: accent.border }}
+                        />
+
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
                           {arcLessons.map((lesson, j) => {
                             const isDone = completed.has(lesson.id);
@@ -318,7 +281,7 @@ export function MindMap({ completed = new Set(), onJumpLesson }: CourseOverviewP
 
                                 {/* Stats row */}
                                 <div className="flex items-center gap-3 mt-3 text-[10px] font-mono text-ink-faint">
-                                  <span>{lesson.dalils.length} dalil</span>
+                                  <span>{lesson.cards.length} cards</span>
                                   <span className="h-0.5 w-0.5 rounded-full bg-ink-faint" />
                                   <span>{lesson.quiz.length} soal</span>
                                 </div>
@@ -345,14 +308,14 @@ export function MindMap({ completed = new Set(), onJumpLesson }: CourseOverviewP
         >
           <div className="flex items-center gap-6 text-[11px] font-mono text-ink-muted">
             <span>
-              <strong className="text-ink font-medium">{lessons.length}</strong> halaqah
+              <strong className="text-ink font-medium">{lessons.length}</strong> lectures
             </span>
             <span className="h-3 w-px bg-rule" />
             <span>
               <strong className="text-ink font-medium">
-                {lessons.reduce((s, l) => s + l.dalils.length, 0)}
+                {lessons.reduce((s, l) => s + l.cards.length, 0)}
               </strong>{" "}
-              dalil
+              revision cards
             </span>
             <span className="h-3 w-px bg-rule" />
             <span>
@@ -363,7 +326,7 @@ export function MindMap({ completed = new Set(), onJumpLesson }: CourseOverviewP
             </span>
           </div>
           <div className="text-[11px] text-ink-faint hidden sm:block">
-            Klik halaqah untuk langsung belajar →
+            Click a lecture to begin →
           </div>
         </motion.div>
       </div>

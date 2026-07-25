@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
+import { courseIndex } from "@/lib/course-data";
 
 type Silsilah = {
   id: string;
@@ -8,22 +9,19 @@ type Silsilah = {
   available: boolean;
 };
 
-const silsilahs: Silsilah[] = [
-  { id: "tawhid", title: "Belajar Tauhid", available: true },
-  { id: "mengenal-allah", title: "Mengenal Allah", available: false },
-  { id: "mengenal-rasul", title: "Mengenal Rasulullah ﷺ", available: false },
-  { id: "mengenal-islam", title: "Mengenal Agama Islam", available: false },
-  { id: "hari-akhir", title: "Beriman Kepada Hari Akhir", available: false },
-  { id: "malaikat", title: "Beriman Kepada Malaikat", available: false },
-];
+const silsilahs: Silsilah[] = courseIndex.map((course) => ({
+  id: course.id,
+  title: course.title,
+  available: true,
+}));
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "HSI Revision Engine — The Index" },
-      { name: "description", content: "A calm, distraction-free library of Islamic study courses. Choose a Silsilah to begin." },
-      { property: "og:title", content: "HSI Revision Engine — The Index" },
-      { property: "og:description", content: "A calm library of Islamic study courses. Choose a Silsilah." },
+      { title: "IOU Revision Engine — The Index" },
+      { name: "description", content: "A calm local revision companion for IOU courses." },
+      { property: "og:title", content: "IOU Revision Engine — The Index" },
+      { property: "og:description", content: "A local revision library for IOU courses." },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -72,22 +70,45 @@ function IndexFoyer() {
             >
               <div className="flex items-center text-sm">
                 <div className="relative flex items-center justify-center">
-                  <img 
-                    src="/logo.png" 
-                    alt="HSI Learning Engine" 
+                  <img
+                    src="/logo.png"
+                    alt="HSI Learning Engine"
                     className="h-8 w-auto object-contain"
                     onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                      e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                      e.currentTarget.style.display = "none";
+                      e.currentTarget.nextElementSibling?.classList.remove("hidden");
                     }}
                   />
                   <div className="hidden h-7 w-7 text-ink relative flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="absolute">
-                      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="28"
+                      height="28"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="absolute"
+                    >
+                      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
                     </svg>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="absolute mt-1">
-                      <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
-                      <circle cx="12" cy="12" r="3"/>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="absolute mt-1"
+                    >
+                      <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                      <circle cx="12" cy="12" r="3" />
                     </svg>
                   </div>
                 </div>

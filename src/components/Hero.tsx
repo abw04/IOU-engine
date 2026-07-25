@@ -1,7 +1,11 @@
 import { motion } from "framer-motion";
-import { courseTitle, courseSubtitle, courseTheme } from "@/lib/course-data";
+import type { CourseMetadata } from "@/lib/course-data";
 
-type Props = { progress: number };
+type Props = {
+  progress: number;
+  metadata: CourseMetadata;
+  courseNumber: number;
+};
 
 const fade = {
   hidden: { y: 20, opacity: 0 },
@@ -12,7 +16,7 @@ const fade = {
   }),
 };
 
-export function Hero({ progress }: Props) {
+export function Hero({ progress, metadata, courseNumber }: Props) {
   return (
     <section className="mx-auto max-w-[1400px] px-6 lg:px-10 pt-20 pb-28">
       <motion.div
@@ -23,7 +27,7 @@ export function Hero({ progress }: Props) {
         className="flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-ink-faint mb-8"
       >
         <span className="h-px w-10 bg-ink-faint" />
-        Course 01 · {courseSubtitle}
+        Course {String(courseNumber).padStart(2, "0")} · {metadata.subtitle}
       </motion.div>
 
       <motion.h1
@@ -33,7 +37,7 @@ export function Hero({ progress }: Props) {
         variants={fade}
         className="font-serif text-[clamp(3rem,8vw,7rem)] leading-[0.95] tracking-tight max-w-5xl"
       >
-        {courseTitle.split(" ").map((w, i) => (
+        {metadata.title.split(" ").map((w, i) => (
           <motion.span
             key={i}
             initial={{ y: "100%", opacity: 0 }}
@@ -67,13 +71,15 @@ export function Hero({ progress }: Props) {
             />
           </div>
           <div className="flex justify-between text-[10px] font-mono text-ink-faint pt-1">
-            <span>01</span><span>13</span><span>25</span>
+            <span>01</span>
+            <span>{String(Math.ceil(metadata.totalLessons / 2)).padStart(2, "0")}</span>
+            <span>{String(metadata.totalLessons).padStart(2, "0")}</span>
           </div>
         </div>
 
         <div className="col-span-12 md:col-span-7 md:col-start-7">
           <p className="text-base md:text-lg leading-relaxed text-ink-muted max-w-2xl">
-            {renderInline(courseTheme)}
+            {renderInline(metadata.description)}
           </p>
         </div>
       </motion.div>
@@ -103,8 +109,18 @@ function renderInline(text: string) {
 function parseBold(s: string) {
   const parts = s.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
   return parts.map((p, i) => {
-    if (p.startsWith("**")) return <strong key={i} className="text-ink font-medium">{p.slice(2, -2)}</strong>;
-    if (p.startsWith("*")) return <em key={i} className="italic text-ink">{p.slice(1, -1)}</em>;
+    if (p.startsWith("**"))
+      return (
+        <strong key={i} className="text-ink font-medium">
+          {p.slice(2, -2)}
+        </strong>
+      );
+    if (p.startsWith("*"))
+      return (
+        <em key={i} className="italic text-ink">
+          {p.slice(1, -1)}
+        </em>
+      );
     return <span key={i}>{p}</span>;
   });
 }

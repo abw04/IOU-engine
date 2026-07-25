@@ -1,15 +1,17 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
-import { lessons, glossary } from "@/lib/course-data";
+import type { CourseData } from "@/lib/course-data";
 
 type Props = {
   open: boolean;
   onClose: () => void;
   onJumpLesson: (id: number) => void;
+  course: CourseData;
 };
 
-export function CommandPalette({ open, onClose, onJumpLesson }: Props) {
+export function CommandPalette({ open, onClose, onJumpLesson, course }: Props) {
+  const { lessons, glossary } = course;
   const [q, setQ] = useState("");
   useEffect(() => {
     if (!open) setQ("");
@@ -54,7 +56,7 @@ export function CommandPalette({ open, onClose, onJumpLesson }: Props) {
                 autoFocus
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Search topics, dalil…"
+                placeholder="Search lectures, terms…"
                 className="flex-1 bg-transparent outline-none text-sm placeholder:text-ink-faint"
               />
               <kbd className="font-mono text-[10px] text-ink-faint">esc</kbd>
@@ -63,7 +65,7 @@ export function CommandPalette({ open, onClose, onJumpLesson }: Props) {
               {lessonHits.length > 0 && (
                 <div className="px-2">
                   <div className="px-3 py-2 text-[10px] uppercase tracking-[0.18em] text-ink-faint">
-                    Halaqāt
+                    Lectures
                   </div>
                   {lessonHits.map((l) => (
                     <button
@@ -99,9 +101,7 @@ export function CommandPalette({ open, onClose, onJumpLesson }: Props) {
                 </div>
               )}
               {lessonHits.length === 0 && glossHits.length === 0 && (
-                <div className="px-5 py-10 text-sm text-ink-faint text-center">
-                  No results.
-                </div>
+                <div className="px-5 py-10 text-sm text-ink-faint text-center">No results.</div>
               )}
             </div>
           </motion.div>

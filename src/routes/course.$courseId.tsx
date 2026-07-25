@@ -9,32 +9,49 @@ import { Workspace } from "@/components/Workspace";
 import { TestingGround } from "@/components/TestingGround";
 import { Footer } from "@/components/Footer";
 import { CommandPalette } from "@/components/CommandPalette";
+import { FinalStudyCallout } from "@/components/FinalStudyCallout";
+import { getCourse, courseIndex } from "@/lib/course-data";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/course/$courseId")({
-  head: () => ({
-    meta: [
-      { title: "HSI Revision Engine — Foundations of Tawḥīd" },
-      { name: "description", content: "A calm, offline-first study companion. 25 halaqāt, flashcards, and active recall — typeset like a digital manuscript." },
-      { property: "og:title", content: "HSI Revision Engine" },
-      { property: "og:description", content: "Offline-first study companion for the Foundations of Tawḥīd." },
-    ],
-    links: [
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Amiri:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap",
-      },
-    ],
-  }),
+  head: ({ params }) => {
+    const course = getCourse(params.courseId);
+    const title = course?.metadata.title ?? "Course not found";
+    const description =
+      course?.metadata.description ?? "Choose a course from the IOU Revision Engine.";
+    return {
+      meta: [
+        { title: `${title} — IOU Revision Engine` },
+        { name: "description", content: description },
+        { property: "og:title", content: `${title} — IOU Revision Engine` },
+        { property: "og:description", content: description },
+      ],
+      links: [
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Amiri:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap",
+        },
+      ],
+    };
+  },
   component: CoursePage,
 });
 
 function CoursePage() {
+  const { courseId } = Route.useParams();
+  const course = getCourse(courseId);
   const [studyMode, setStudyMode] = useState(false);
   const [active, setActive] = useState(1);
-  const [completed, setCompleted] = useState<Set<number>>(new Set([1, 2, 3, 4, 5, 6, 7]));
+  const [completed, setCompleted] = useState<Set<number>>(new Set());
   const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    setActive(1);
+    setCompleted(new Set());
+    setStudyMode(false);
+  }, [courseId]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -63,6 +80,27 @@ function CoursePage() {
     }, 50);
   };
 
+  if (!course) {
+    return (
+      <main className="bg-paper text-ink min-h-screen grid place-items-center px-6">
+        <div className="max-w-xl text-center">
+          <div className="text-[11px] uppercase tracking-[0.22em] text-ink-faint mb-4">
+            Course not found
+          </div>
+          <h1 className="font-serif text-5xl mb-6">Choose a course from the index.</h1>
+          <p className="text-ink-muted mb-8">
+            Available courses: {courseIndex.map((item) => item.title).join(" and ")}.
+          </p>
+          <Link to="/" className="underline underline-offset-4">
+            Return to the index
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  const courseNumber = courseIndex.findIndex((item) => item.id === courseId) + 1;
+
   return (
     <motion.div
       initial={{ opacity: 0, scale: 1.02 }}
@@ -71,26 +109,31 @@ function CoursePage() {
       className="bg-paper text-ink min-h-screen"
     >
       <SmoothScroll />
-      <Header
-        onOpenSearch={() => setPaletteOpen(true)}
-      />
+      <Header onOpenSearch={() => setPaletteOpen(true)} courseTitle={course.metadata.title} />
       <main>
-        <Hero progress={completed.size / 25} />
-        <MindMap completed={completed} onJumpLesson={jumpToLesson} />
+        <Hero
+          progress={completed.size / course.lessons.length}
+          metadata={course.metadata}
+          courseNumber={courseNumber}
+        />
+        {(courseId === "taf" || courseId === "had") && <FinalStudyCallout courseId={courseId} />}
+        <MindMap course={course} completed={completed} onJumpLesson={jumpToLesson} />
         <Workspace
           studyMode={studyMode}
           active={active}
           setActive={setActive}
           completed={completed}
           toggleComplete={toggleComplete}
+          lessons={course.lessons}
         />
-        <TestingGround />
+        <TestingGround course={course} />
       </main>
-      <Footer />
+      <Footer courseTitle={course.metadata.title} />
       <CommandPalette
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
         onJumpLesson={jumpToLesson}
+        course={course}
       />
     </motion.div>
   );

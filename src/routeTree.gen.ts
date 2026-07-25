@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CourseCourseIdRouteImport } from './routes/course.$courseId'
+import { Route as CourseHadFinalStudyRouteImport } from './routes/course.had.final-study'
+import { Route as CourseTafFinalStudyRouteImport } from './routes/course.taf.final-study'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +24,62 @@ const CourseCourseIdRoute = CourseCourseIdRouteImport.update({
   path: '/course/$courseId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CourseHadFinalStudyRoute = CourseHadFinalStudyRouteImport.update({
+  id: '/course/had/final-study',
+  path: '/course/had/final-study',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CourseTafFinalStudyRoute = CourseTafFinalStudyRouteImport.update({
+  id: '/course/taf/final-study',
+  path: '/course/taf/final-study',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/course/$courseId': typeof CourseCourseIdRoute
+  '/course/had/final-study': typeof CourseHadFinalStudyRoute
+  '/course/taf/final-study': typeof CourseTafFinalStudyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/course/$courseId': typeof CourseCourseIdRoute
+  '/course/had/final-study': typeof CourseHadFinalStudyRoute
+  '/course/taf/final-study': typeof CourseTafFinalStudyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/course/$courseId': typeof CourseCourseIdRoute
+  '/course/had/final-study': typeof CourseHadFinalStudyRoute
+  '/course/taf/final-study': typeof CourseTafFinalStudyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/course/$courseId'
+  fullPaths:
+    | '/'
+    | '/course/$courseId'
+    | '/course/had/final-study'
+    | '/course/taf/final-study'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/course/$courseId'
-  id: '__root__' | '/' | '/course/$courseId'
+  to:
+    | '/'
+    | '/course/$courseId'
+    | '/course/had/final-study'
+    | '/course/taf/final-study'
+  id:
+    | '__root__'
+    | '/'
+    | '/course/$courseId'
+    | '/course/had/final-study'
+    | '/course/taf/final-study'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CourseCourseIdRoute: typeof CourseCourseIdRoute
+  CourseHadFinalStudyRoute: typeof CourseHadFinalStudyRoute
+  CourseTafFinalStudyRoute: typeof CourseTafFinalStudyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +98,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CourseCourseIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/course/had/final-study': {
+      id: '/course/had/final-study'
+      path: '/course/had/final-study'
+      fullPath: '/course/had/final-study'
+      preLoaderRoute: typeof CourseHadFinalStudyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/course/taf/final-study': {
+      id: '/course/taf/final-study'
+      path: '/course/taf/final-study'
+      fullPath: '/course/taf/final-study'
+      preLoaderRoute: typeof CourseTafFinalStudyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CourseCourseIdRoute: CourseCourseIdRoute,
+  CourseHadFinalStudyRoute: CourseHadFinalStudyRoute,
+  CourseTafFinalStudyRoute: CourseTafFinalStudyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

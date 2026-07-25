@@ -1,36 +1,61 @@
-export type Dalil = {
-  id: string;           // "h01-d1"
-  arabic: string;       // Raw Arabic verse/hadith
-  translation: string;  // Indonesian translation
-  source: string;       // "QS. Adz-Dzāriyāt: 56" or "HR. Muslim"
-  type?: "quran" | "hadith" | "atsar";
+export type RevisionCard = {
+  id: string;
+  front: string;
+  back: string;
+  source: string;
+  tags: string[];
+};
+
+export type LearningSection = {
+  title: string;
+  body: string;
+};
+
+export type ComparisonTable = {
+  title: string;
+  columns: string[];
+  rows: string[][];
+};
+
+export type WorkedCase = {
+  title: string;
+  prompt: string;
+  analysis: string;
+  principle: string;
 };
 
 export type Lesson = {
-  id: number;           // 1–25
-  lessonId: number;     // Original ilmiyyah ID (531, 534, etc.)
-  title: string;        // Indonesian title from source
-  slug: string;         // URL-safe slug
-  url: string;          // Original ilmiyyah.com URL
-  summary: string;      // Extracted & condensed summary (Indonesian)
-  body: string;         // Full lesson body (Indonesian, markdown)
-  keywords: string[];   // Key terms for Study Mode blur
-  dalils: Dalil[];      // All proofs from this halaqah
-  quiz: QuizQuestion[]; // Per-halaqah questions
-  keyTakeaway: string;  // 1-sentence takeaway (Indonesian)
+  id: number;
+  lessonId: number;
+  title: string;
+  slug: string;
+  url: string;
+  summary: string;
+  body?: string;
+  learningSections: LearningSection[];
+  objectives?: string[];
+  coreTerms?: string[];
+  misconception?: string;
+  comparison?: ComparisonTable;
+  workedCase?: WorkedCase;
+  keywords: string[];
+  cards: RevisionCard[];
+  quiz: QuizQuestion[];
+  keyTakeaway: string;
+  sourceTranscript: string;
 };
 
 export type QuizQuestion = {
-  id: string;           // "h01-q1"
-  question: string;     // Indonesian
-  options: string[];    // 4 options, Indonesian
-  correct: number;      // 0-indexed
-  explanation: string;  // Why correct answer is correct (Indonesian)
-  dalilRef?: string;    // Links to a dalil ID if relevant
+  id: string;
+  question: string;
+  options: string[];
+  correct: number;
+  explanation: string;
+  dalilRef?: string;
 };
 
 export type GlossaryEntry = {
-  term: string;         // Arabic/transliterated term
+  term: string;
   arabic: string;
   definition: string;
   relatedLessons: number[];

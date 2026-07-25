@@ -1,11 +1,12 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { glossary, practiceQuestions } from "@/lib/course-data";
+import type { CourseData } from "@/lib/course-data";
 import { Check, X, RotateCcw, ChevronDown } from "lucide-react";
 
 const GLOSSARY_COLLAPSED_COUNT = 6; // 2 rows × 3 cols on lg
 
-export function TestingGround() {
+export function TestingGround({ course }: { course: CourseData }) {
+  const { glossary } = course;
   const [glossaryExpanded, setGlossaryExpanded] = useState(false);
   const visibleGlossary = glossaryExpanded ? glossary : glossary.slice(0, GLOSSARY_COLLAPSED_COUNT);
 
@@ -27,7 +28,10 @@ export function TestingGround() {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.3, delay: i >= GLOSSARY_COLLAPSED_COUNT ? (i - GLOSSARY_COLLAPSED_COUNT) * 0.03 : 0 }}
+                transition={{
+                  duration: 0.3,
+                  delay: i >= GLOSSARY_COLLAPSED_COUNT ? (i - GLOSSARY_COLLAPSED_COUNT) * 0.03 : 0,
+                }}
                 className="bg-card p-6 hover:bg-paper transition-colors"
               >
                 <div className="font-serif text-2xl mb-2">{g.term}</div>
@@ -55,13 +59,17 @@ export function TestingGround() {
 
         {glossary.length <= GLOSSARY_COLLAPSED_COUNT && <div className="mb-24" />}
 
-        <PracticeExam />
+        <PracticeExam practiceQuestions={course.practiceQuestions} />
       </div>
     </section>
   );
 }
 
-function PracticeExam() {
+function PracticeExam({
+  practiceQuestions,
+}: {
+  practiceQuestions: CourseData["practiceQuestions"];
+}) {
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
@@ -83,17 +91,20 @@ function PracticeExam() {
   };
 
   const reset = () => {
-    setIdx(0); setPicked(null); setScore(0); setDone(false);
+    setIdx(0);
+    setPicked(null);
+    setScore(0);
+    setDone(false);
   };
 
   return (
     <div>
       <div className="flex items-baseline justify-between mb-6">
-        <div className="text-[11px] uppercase tracking-[0.22em] text-ink-faint">
-          Practice Exam
-        </div>
+        <div className="text-[11px] uppercase tracking-[0.22em] text-ink-faint">Practice Exam</div>
         <div className="font-mono text-xs text-ink-muted">
-          {done ? `Final · ${score}/${practiceQuestions.length}` : `${idx + 1} / ${practiceQuestions.length}`}
+          {done
+            ? `Final · ${score}/${practiceQuestions.length}`
+            : `${idx + 1} / ${practiceQuestions.length}`}
         </div>
       </div>
 
@@ -101,7 +112,9 @@ function PracticeExam() {
         <div className="h-px bg-rule">
           <motion.div
             className="h-full bg-ink"
-            animate={{ width: `${((done ? practiceQuestions.length : idx) / practiceQuestions.length) * 100}%` }}
+            animate={{
+              width: `${((done ? practiceQuestions.length : idx) / practiceQuestions.length) * 100}%`,
+            }}
             transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
           />
         </div>
@@ -121,7 +134,7 @@ function PracticeExam() {
                 <div className="text-ink-muted mb-8 max-w-md">
                   {score === practiceQuestions.length
                     ? "Mastery. The architecture is internalized."
-                    : "A solid pass. Revisit the marked halaqāt and try again."}
+                    : "A solid pass. Revisit the marked lectures and try again."}
                 </div>
                 <button
                   onClick={reset}
@@ -150,7 +163,8 @@ function PracticeExam() {
                     const reveal = picked !== null;
                     let cls = "border-rule hover:border-ink hover:bg-paper text-ink";
                     if (reveal && isCorrect) cls = "border-success bg-success/10 text-ink";
-                    else if (reveal && isPicked && !isCorrect) cls = "border-error bg-error/10 text-ink";
+                    else if (reveal && isPicked && !isCorrect)
+                      cls = "border-error bg-error/10 text-ink";
                     else if (reveal) cls = "border-rule text-ink-faint opacity-60";
                     return (
                       <motion.button
