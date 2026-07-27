@@ -1,6 +1,6 @@
 import type { FinalStudyTopic } from "@/lib/final-study";
 
-export const hadeethFinalStudyTopics: FinalStudyTopic[] = [
+const hadeethFinalStudyTopicDefinitions: FinalStudyTopic[] = [
   {
     slug: "narrator-criticism",
     title: "Narrator Criticism",
@@ -566,6 +566,55 @@ export const hadeethFinalStudyTopics: FinalStudyTopic[] = [
     ],
   },
 ];
+
+const answerConceptGroups: Array<{ questionIds: number[]; conceptIndexes: number[] }> = [
+  { questionIds: [1, 2, 7], conceptIndexes: [0] },
+  { questionIds: [3], conceptIndexes: [1] },
+  { questionIds: [4, 5, 6], conceptIndexes: [2] },
+  { questionIds: [8], conceptIndexes: [3] },
+  { questionIds: [9, 10], conceptIndexes: [0] },
+  { questionIds: [11, 12, 13, 16], conceptIndexes: [1] },
+  { questionIds: [14, 15], conceptIndexes: [2] },
+  { questionIds: [17, 18], conceptIndexes: [3] },
+  { questionIds: [19, 20], conceptIndexes: [0] },
+  { questionIds: [21, 22, 23], conceptIndexes: [1] },
+  { questionIds: [24, 25], conceptIndexes: [2] },
+  { questionIds: [26, 27], conceptIndexes: [3] },
+  { questionIds: [28], conceptIndexes: [0, 1] },
+  { questionIds: [29], conceptIndexes: [1] },
+  { questionIds: [36], conceptIndexes: [2] },
+  { questionIds: [37], conceptIndexes: [3] },
+  { questionIds: [30, 31, 32], conceptIndexes: [0] },
+  { questionIds: [33], conceptIndexes: [1] },
+  { questionIds: [34], conceptIndexes: [2] },
+  { questionIds: [35], conceptIndexes: [3] },
+  { questionIds: [38], conceptIndexes: [0] },
+  { questionIds: [39], conceptIndexes: [1] },
+  { questionIds: [40], conceptIndexes: [0] },
+  { questionIds: [41], conceptIndexes: [1] },
+  { questionIds: [42], conceptIndexes: [2] },
+  { questionIds: [43], conceptIndexes: [3] },
+  { questionIds: [44], conceptIndexes: [4] },
+];
+
+const answerConceptIndexes = new Map(
+  answerConceptGroups.flatMap(({ questionIds, conceptIndexes }) =>
+    questionIds.map((questionId) => [questionId, conceptIndexes] as const),
+  ),
+);
+
+export const hadeethFinalStudyTopics: FinalStudyTopic[] = hadeethFinalStudyTopicDefinitions.map(
+  (topic) => ({
+    ...topic,
+    questions: topic.questions.map((question) => ({
+      ...question,
+      answer: (answerConceptIndexes.get(question.id) ?? []).flatMap((conceptIndex) => {
+        const concept = topic.concepts[conceptIndex];
+        return concept ? [concept.essential, ...concept.details] : [];
+      }),
+    })),
+  }),
+);
 
 export const hadeethFinalStudyQuestionCount = hadeethFinalStudyTopics.reduce(
   (count, topic) => count + topic.questions.length,

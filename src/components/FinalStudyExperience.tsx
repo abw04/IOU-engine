@@ -668,18 +668,38 @@ function TeachBack({
           {topic.questions.map((question) => (
             <div
               key={question.id}
-              className="grid grid-cols-1 gap-5 border-b border-paper/15 px-7 py-6 last:border-b-0 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:px-10"
+              className="border-b border-paper/15 px-7 py-6 last:border-b-0 md:px-10"
             >
-              <div className="flex gap-3 text-sm leading-relaxed text-paper/85">
-                <span className="mt-0.5 shrink-0 font-mono text-[10px] text-paper/40">
-                  {String(question.id).padStart(2, "0")}
-                </span>
-                <span>{question.prompt}</span>
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
+                <div className="min-w-0">
+                  <div className="flex gap-3 text-sm leading-relaxed text-paper/85">
+                    <span className="mt-0.5 shrink-0 font-mono text-[10px] text-paper/40">
+                      {String(question.id).padStart(2, "0")}
+                    </span>
+                    <span>{question.prompt}</span>
+                  </div>
+                  {question.answer && (
+                    <details className="group/answer mt-4 border-l border-paper/20 pl-5">
+                      <summary className="flex w-fit cursor-pointer list-none items-center gap-2 text-xs text-paper/55 outline-none transition-colors hover:text-paper [&::-webkit-details-marker]:hidden">
+                        <ChevronDown className="h-3.5 w-3.5 transition-transform duration-300 group-open/answer:rotate-180" />
+                        View answer
+                      </summary>
+                      <ul className="mt-4 space-y-3 pb-1 text-sm leading-relaxed text-paper/70">
+                        {question.answer.map((point) => (
+                          <li key={point} className="flex gap-3">
+                            <span className="mt-[0.7em] h-px w-3 shrink-0 bg-paper/30" />
+                            <span>{point}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+                </div>
+                <StatusPicker
+                  value={statuses[question.id]}
+                  onChange={(status) => onSetStatus(question.id, status)}
+                />
               </div>
-              <StatusPicker
-                value={statuses[question.id]}
-                onChange={(status) => onSetStatus(question.id, status)}
-              />
             </div>
           ))}
         </div>

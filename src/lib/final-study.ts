@@ -1,8 +1,11 @@
+import { tafseerFinalStudyAnswers } from "@/lib/tafseer-final-study-answers";
+
 export type ReviewStatus = "forgot" | "partial" | "known";
 
 export type FinalStudyQuestion = {
   id: number;
   prompt: string;
+  answer?: string[];
 };
 
 export type FinalStudyConcept = {
@@ -26,7 +29,7 @@ export type FinalStudyTopic = {
   concepts: FinalStudyConcept[];
 };
 
-export const finalStudyTopics: FinalStudyTopic[] = [
+const finalStudyTopicDefinitions: FinalStudyTopic[] = [
   {
     slug: "tafsir-bil-riwayah",
     title: "Tafsir bil-Riwayah",
@@ -840,6 +843,14 @@ export const finalStudyTopics: FinalStudyTopic[] = [
     ],
   },
 ];
+
+export const finalStudyTopics: FinalStudyTopic[] = finalStudyTopicDefinitions.map((topic) => ({
+  ...topic,
+  questions: topic.questions.map((question) => ({
+    ...question,
+    answer: tafseerFinalStudyAnswers[question.id],
+  })),
+}));
 
 export const finalStudyQuestionCount = finalStudyTopics.reduce(
   (count, topic) => count + topic.questions.length,
