@@ -1,9 +1,10 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import type { CourseData } from "@/lib/course-data";
-import { Check, X, RotateCcw, ChevronDown } from "lucide-react";
+import { Check, X, RotateCcw, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
 const GLOSSARY_COLLAPSED_COUNT = 6; // 2 rows × 3 cols on lg
+const CORRECT_ANSWER_ADVANCE_DELAY_MS = 700;
 
 export function TestingGround({ course }: { course: CourseData }) {
   const { glossary } = course;
@@ -71,29 +72,46 @@ function PracticeExam({
   practiceQuestions: CourseData["practiceQuestions"];
 }) {
   const [idx, setIdx] = useState(0);
-  const [picked, setPicked] = useState<number | null>(null);
-  const [score, setScore] = useState(0);
+  const [answers, setAnswers] = useState<Array<number | null>>(() =>
+    practiceQuestions.map(() => null),
+  );
+  const [questionNumber, setQuestionNumber] = useState("1");
   const [done, setDone] = useState(false);
   const q = practiceQuestions[idx];
+  const picked = answers[idx];
+  const answeredCount = answers.filter((answer) => answer !== null).length;
+  const score = answers.reduce(
+    (total, answer, questionIdx) =>
+      total + (answer === practiceQuestions[questionIdx].correct ? 1 : 0),
+    0,
+  );
 
   const onPick = (i: number) => {
-    if (picked !== null) return;
-    setPicked(i);
-    if (i === q.correct) setScore((s) => s + 1);
-    setTimeout(() => {
-      if (idx + 1 >= practiceQuestions.length) {
-        setDone(true);
-      } else {
-        setIdx((n) => n + 1);
-        setPicked(null);
-      }
-    }, 900);
+    setAnswers((current) => current.map((answer, answerIdx) => (answerIdx === idx ? i : answer)));
+    if (i === q.correct && idx < practiceQuestions.length - 1) {
+      setTimeout(() => goToQuestion(idx + 1), CORRECT_ANSWER_ADVANCE_DELAY_MS);
+    }
+  };
+
+  const goToQuestion = (nextIdx: number) => {
+    const boundedIdx = Math.min(Math.max(nextIdx, 0), practiceQuestions.length - 1);
+    setIdx(boundedIdx);
+    setQuestionNumber(String(boundedIdx + 1));
+  };
+
+  const submitQuestionNumber = () => {
+    const requestedQuestion = Number(questionNumber);
+    if (!Number.isInteger(requestedQuestion) || questionNumber.trim() === "") {
+      setQuestionNumber(String(idx + 1));
+      return;
+    }
+    goToQuestion(requestedQuestion - 1);
   };
 
   const reset = () => {
     setIdx(0);
-    setPicked(null);
-    setScore(0);
+    setAnswers(practiceQuestions.map(() => null));
+    setQuestionNumber("1");
     setDone(false);
   };
 
@@ -104,7 +122,7 @@ function PracticeExam({
         <div className="font-mono text-xs text-ink-muted">
           {done
             ? `Final · ${score}/${practiceQuestions.length}`
-            : `${idx + 1} / ${practiceQuestions.length}`}
+            : `${answeredCount} of ${practiceQuestions.length} answered`}
         </div>
       </div>
 
@@ -113,7 +131,7 @@ function PracticeExam({
           <motion.div
             className="h-full bg-ink"
             animate={{
-              width: `${((done ? practiceQuestions.length : idx) / practiceQuestions.length) * 100}%`,
+              width: `${((done ? practiceQuestions.length : answeredCount) / practiceQuestions.length) * 100}%`,
             }}
             transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
           />
@@ -134,7 +152,7 @@ function PracticeExam({
                 <div className="text-ink-muted mb-8 max-w-md">
                   {score === practiceQuestions.length
                     ? "Mastery. The architecture is internalized."
-                    : "A solid pass. Revisit the marked lectures and try again."}
+                    : `${practiceQuestions.length - answeredCount} unanswered / ${answeredCount - score} incorrect. Revisit the marked lectures and try again.`}
                 </div>
                 <button
                   onClick={reset}
@@ -153,6 +171,44 @@ function PracticeExam({
                 transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}
                 className="flex-1 flex flex-col"
               >
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-5">
+                  <form
+                    className="flex items-center gap-2"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      submitQuestionNumber();
+                    }}
+                  >
+                    <label htmlFor="practice-question-number" className="text-xs text-ink-muted">
+                      Question
+                    </label>
+                    <input
+                      id="practice-question-number"
+                      type="number"
+                      min={1}
+                      max={practiceQuestions.length}
+                      value={questionNumber}
+                      onChange={(event) => setQuestionNumber(event.target.value)}
+                      onBlur={submitQuestionNumber}
+                      className="h-9 w-16 rounded-md border border-rule bg-paper px-2 font-mono text-sm text-ink outline-none transition-colors focus:border-ink"
+                      aria-label={`Question number, from 1 to ${practiceQuestions.length}`}
+                    />
+                    <span className="font-mono text-xs text-ink-faint">
+                      of {practiceQuestions.length}
+                    </span>
+                    <button
+                      type="submit"
+                      className="h-9 rounded-md border border-rule px-3 text-xs text-ink-muted transition-colors hover:border-ink hover:text-ink"
+                    >
+                      Go
+                    </button>
+                  </form>
+                  <div
+                    className={`rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.16em] ${picked === null ? "bg-paper text-ink-faint" : "bg-success/10 text-success"}`}
+                  >
+                    {picked === null ? "Unanswered" : "Answered"}
+                  </div>
+                </div>
                 <div className="font-serif text-2xl md:text-3xl leading-snug mb-10 max-w-3xl">
                   {q.q}
                 </div>
@@ -183,6 +239,34 @@ function PracticeExam({
                       </motion.button>
                     );
                   })}
+                </div>
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-5">
+                  <button
+                    type="button"
+                    onClick={() => goToQuestion(idx - 1)}
+                    disabled={idx === 0}
+                    className="flex items-center gap-2 text-sm text-ink-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    <ChevronLeft className="h-4 w-4" /> Previous
+                  </button>
+                  {idx === practiceQuestions.length - 1 ? (
+                    <button
+                      type="button"
+                      onClick={() => setDone(true)}
+                      className="rounded-md bg-ink px-5 py-2.5 text-sm text-paper transition-opacity hover:opacity-80"
+                    >
+                      Finish exam
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => goToQuestion(idx + 1)}
+                      className="flex items-center gap-2 text-sm text-ink transition-colors hover:text-ink-muted"
+                    >
+                      {picked === null ? "Skip question" : "Next question"}{" "}
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
               </motion.div>
             )}
