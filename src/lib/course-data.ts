@@ -8,6 +8,11 @@ import {
   lessons as hadLessons,
   glossary as hadGlossary,
 } from "./courses/had";
+import {
+  courseMetadata as serMetadata,
+  lessons as serLessons,
+  glossary as serGlossary,
+} from "./courses/ser";
 import type { GlossaryEntry, Lesson, QuizQuestion, RevisionCard } from "./types";
 
 export type { GlossaryEntry, Lesson, QuizQuestion, RevisionCard };
@@ -64,6 +69,7 @@ function createCourseData(
 export const courses = {
   taf: createCourseData(tafMetadata, tafLessons, tafGlossary),
   had: createCourseData(hadMetadata, hadLessons, hadGlossary),
+  ser: createCourseData(serMetadata, serLessons, serGlossary),
 } satisfies Record<string, CourseData>;
 
 export type CourseId = keyof typeof courses;

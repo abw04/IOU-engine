@@ -116,7 +116,9 @@ function CoursePage() {
           metadata={course.metadata}
           courseNumber={courseNumber}
         />
-        {(courseId === "taf" || courseId === "had") && <FinalStudyCallout courseId={courseId} />}
+        {(courseId === "taf" || courseId === "had" || courseId === "ser") && (
+          <FinalStudyCallout courseId={courseId} />
+        )}
         <MindMap course={course} completed={completed} onJumpLesson={jumpToLesson} />
         <Workspace
           studyMode={studyMode}

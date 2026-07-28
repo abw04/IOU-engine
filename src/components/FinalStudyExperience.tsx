@@ -14,7 +14,7 @@ import { useEffect, useState } from "react";
 import { type FinalStudyConcept, type FinalStudyTopic, type ReviewStatus } from "@/lib/final-study";
 
 export type FinalStudyExperienceConfig = {
-  courseId: "taf" | "had";
+  courseId: "taf" | "had" | "ser";
   courseName: string;
   studyTitle: string;
   storageNamespace: string;

@@ -3,13 +3,31 @@ import { ArrowRight, BookOpen } from "lucide-react";
 import { motion } from "framer-motion";
 import { finalStudyQuestionCount, finalStudyTopics } from "@/lib/final-study";
 import { hadeethFinalStudyQuestionCount, hadeethFinalStudyTopics } from "@/lib/hadeeth-final-study";
+import { seerahFinalStudyQuestionCount, seerahFinalStudyTopics } from "@/lib/seerah-final-study";
 
-export function FinalStudyCallout({ courseId }: { courseId: "taf" | "had" }) {
+export function FinalStudyCallout({ courseId }: { courseId: "taf" | "had" | "ser" }) {
   const isTafseer = courseId === "taf";
-  const route = isTafseer ? "/course/taf/final-study" : "/course/had/final-study";
-  const title = isTafseer ? "Tafseer Final Study" : "Hadeeth Final Study";
-  const topics = isTafseer ? finalStudyTopics : hadeethFinalStudyTopics;
-  const questionCount = isTafseer ? finalStudyQuestionCount : hadeethFinalStudyQuestionCount;
+  const isHadeeth = courseId === "had";
+  const route = isTafseer
+    ? "/course/taf/final-study"
+    : isHadeeth
+      ? "/course/had/final-study"
+      : "/course/ser/final-study";
+  const title = isTafseer
+    ? "Tafseer Final Study"
+    : isHadeeth
+      ? "Hadeeth Final Study"
+      : "Seerah Final Study";
+  const topics = isTafseer
+    ? finalStudyTopics
+    : isHadeeth
+      ? hadeethFinalStudyTopics
+      : seerahFinalStudyTopics;
+  const questionCount = isTafseer
+    ? finalStudyQuestionCount
+    : isHadeeth
+      ? hadeethFinalStudyQuestionCount
+      : seerahFinalStudyQuestionCount;
 
   return (
     <section className="border-y border-rule">
