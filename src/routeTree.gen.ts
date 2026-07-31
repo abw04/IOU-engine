@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CourseCourseIdRouteImport } from './routes/course.$courseId'
 import { Route as CourseHadFinalStudyRouteImport } from './routes/course.had.final-study'
 import { Route as CourseSerFinalStudyRouteImport } from './routes/course.ser.final-study'
+import { Route as CourseSerQuizRouteImport } from './routes/course.ser.quiz'
 import { Route as CourseTafFinalStudyRouteImport } from './routes/course.taf.final-study'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +36,11 @@ const CourseSerFinalStudyRoute = CourseSerFinalStudyRouteImport.update({
   path: '/course/ser/final-study',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CourseSerQuizRoute = CourseSerQuizRouteImport.update({
+  id: '/course/ser/quiz',
+  path: '/course/ser/quiz',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CourseTafFinalStudyRoute = CourseTafFinalStudyRouteImport.update({
   id: '/course/taf/final-study',
   path: '/course/taf/final-study',
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/course/$courseId': typeof CourseCourseIdRoute
   '/course/had/final-study': typeof CourseHadFinalStudyRoute
   '/course/ser/final-study': typeof CourseSerFinalStudyRoute
+  '/course/ser/quiz': typeof CourseSerQuizRoute
   '/course/taf/final-study': typeof CourseTafFinalStudyRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/course/$courseId': typeof CourseCourseIdRoute
   '/course/had/final-study': typeof CourseHadFinalStudyRoute
   '/course/ser/final-study': typeof CourseSerFinalStudyRoute
+  '/course/ser/quiz': typeof CourseSerQuizRoute
   '/course/taf/final-study': typeof CourseTafFinalStudyRoute
 }
 export interface FileRoutesById {
@@ -61,6 +69,7 @@ export interface FileRoutesById {
   '/course/$courseId': typeof CourseCourseIdRoute
   '/course/had/final-study': typeof CourseHadFinalStudyRoute
   '/course/ser/final-study': typeof CourseSerFinalStudyRoute
+  '/course/ser/quiz': typeof CourseSerQuizRoute
   '/course/taf/final-study': typeof CourseTafFinalStudyRoute
 }
 export interface FileRouteTypes {
@@ -70,6 +79,7 @@ export interface FileRouteTypes {
     | '/course/$courseId'
     | '/course/had/final-study'
     | '/course/ser/final-study'
+    | '/course/ser/quiz'
     | '/course/taf/final-study'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -77,6 +87,7 @@ export interface FileRouteTypes {
     | '/course/$courseId'
     | '/course/had/final-study'
     | '/course/ser/final-study'
+    | '/course/ser/quiz'
     | '/course/taf/final-study'
   id:
     | '__root__'
@@ -84,6 +95,7 @@ export interface FileRouteTypes {
     | '/course/$courseId'
     | '/course/had/final-study'
     | '/course/ser/final-study'
+    | '/course/ser/quiz'
     | '/course/taf/final-study'
   fileRoutesById: FileRoutesById
 }
@@ -92,6 +104,7 @@ export interface RootRouteChildren {
   CourseCourseIdRoute: typeof CourseCourseIdRoute
   CourseHadFinalStudyRoute: typeof CourseHadFinalStudyRoute
   CourseSerFinalStudyRoute: typeof CourseSerFinalStudyRoute
+  CourseSerQuizRoute: typeof CourseSerQuizRoute
   CourseTafFinalStudyRoute: typeof CourseTafFinalStudyRoute
 }
 
@@ -125,6 +138,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CourseSerFinalStudyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/course/ser/quiz': {
+      id: '/course/ser/quiz'
+      path: '/course/ser/quiz'
+      fullPath: '/course/ser/quiz'
+      preLoaderRoute: typeof CourseSerQuizRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/course/taf/final-study': {
       id: '/course/taf/final-study'
       path: '/course/taf/final-study'
@@ -140,6 +160,7 @@ const rootRouteChildren: RootRouteChildren = {
   CourseCourseIdRoute: CourseCourseIdRoute,
   CourseHadFinalStudyRoute: CourseHadFinalStudyRoute,
   CourseSerFinalStudyRoute: CourseSerFinalStudyRoute,
+  CourseSerQuizRoute: CourseSerQuizRoute,
   CourseTafFinalStudyRoute: CourseTafFinalStudyRoute,
 }
 export const routeTree = rootRouteImport

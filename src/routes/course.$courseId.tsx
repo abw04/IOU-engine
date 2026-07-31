@@ -10,6 +10,7 @@ import { TestingGround } from "@/components/TestingGround";
 import { Footer } from "@/components/Footer";
 import { CommandPalette } from "@/components/CommandPalette";
 import { FinalStudyCallout } from "@/components/FinalStudyCallout";
+import { SeerahQuizCallout } from "@/components/SeerahQuizCallout";
 import { getCourse, courseIndex } from "@/lib/course-data";
 import { Link } from "@tanstack/react-router";
 
@@ -21,9 +22,9 @@ export const Route = createFileRoute("/course/$courseId")({
       course?.metadata.description ?? "Choose a course from the IOU Revision Engine.";
     return {
       meta: [
-        { title: `${title} — IOU Revision Engine` },
+        { title: `${title} â€” IOU Revision Engine` },
         { name: "description", content: description },
-        { property: "og:title", content: `${title} — IOU Revision Engine` },
+        { property: "og:title", content: `${title} â€” IOU Revision Engine` },
         { property: "og:description", content: description },
       ],
       links: [
@@ -119,6 +120,7 @@ function CoursePage() {
         {(courseId === "taf" || courseId === "had" || courseId === "ser") && (
           <FinalStudyCallout courseId={courseId} />
         )}
+        {courseId === "ser" && <SeerahQuizCallout />}
         <MindMap course={course} completed={completed} onJumpLesson={jumpToLesson} />
         <Workspace
           studyMode={studyMode}

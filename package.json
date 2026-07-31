@@ -7,7 +7,7 @@
     "dev": "vite dev",
     "content:taf": "node scripts/generate-taf.cjs && prettier --write src/lib/courses/taf.ts",
     "content:had": "node scripts/generate-had.cjs && prettier --write src/lib/courses/had.ts",
-    "content:ser": "node scripts/generate-ser-with-fallback-v2.cjs && prettier --write src/lib/courses/ser.ts",
+    "content:ser": "node scripts/generate-ser-with-fallback-v2.cjs && node scripts/apply-ser-editorial-v3.cjs && prettier --write src/lib/courses/ser.ts",
     "content:final-study-answers": "node scripts/generate-final-study-answers.cjs && prettier --write src/lib/tafseer-final-study-answers.ts",
     "content": "pnpm run content:taf && pnpm run content:had && pnpm run content:ser && pnpm run content:final-study-answers",
     "build": "vite build",

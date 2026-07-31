@@ -4,13 +4,16 @@ import { lessons } from "@/lib/courses/ser";
 type SourceQuestion = FinalStudyQuestion & {
   unit: number;
   section?: number;
+  sections?: number[];
+  units?: number[];
+  answer?: string[];
 };
 
 const questions: SourceQuestion[] = [
   {
     id: 1,
     unit: 16,
-    section: 0,
+    sections: [0, 1, 2],
     prompt: "What is the significance of the Initial Part of Al-Hudaybiyah?",
   },
   {
@@ -51,10 +54,21 @@ const questions: SourceQuestion[] = [
   {
     id: 12,
     unit: 20,
-    section: 2,
     prompt: "What is known about the Marriage to Maymunah bint Al-Harith?",
+    answer: [
+      "Maymunah bint al-Harith married the Prophet during the period following the compensatory Umrah. The marriage strengthened family and tribal connections. The lecture notes that reports differ over whether the contract occurred while the Prophet was in ihram; Maymunah's own report and the supporting accounts place it while he was not in the state of consecration.",
+    ],
   },
-  { id: 13, unit: 20, section: 2, prompt: "What Military Operations occurred within this period?" },
+  {
+    id: 13,
+    unit: 20,
+    prompt: "What Military Operations occurred within this period?",
+    answer: [
+      "Biographical works list numerous operations between Khaybar and the conquest of Makkah, but the lecture cautions that the dating and authenticity of many reports are uncertain. It concentrates on the operations supported by stronger evidence rather than treating every later list as equally established.",
+      "At Mu'tah, the Prophet appointed Zayd ibn Harithah, then Ja'far ibn Abi Talib, then Abdullah ibn Rawahah to assume command in succession. All three were killed, after which Khalid ibn al-Walid took command and brought the force safely back from the confrontation on the northern frontier.",
+      "At Dhat al-Salasil, Amr ibn al-As led an expedition against an Arab force reported to be gathering near Muslim territory. The operation succeeded, and Amr's use of tayammum after a wet dream—because severe cold made washing dangerous—became an important legal lesson from the expedition.",
+    ],
+  },
   { id: 14, unit: 21, prompt: "How did the Great Conquest of Makkah unfold?" },
   { id: 15, unit: 21, section: 0, prompt: "What events characterized the Pre-Conquest Phase?" },
   { id: 16, unit: 21, section: 2, prompt: "What were the Impacts of the Great Conquest?" },
@@ -72,8 +86,13 @@ const questions: SourceQuestion[] = [
     section: 2,
     prompt: "How were the War Gains distributed, and what happened during the Prophet's 'Umrah?",
   },
-  { id: 21, unit: 23, prompt: "Provide insights into the Battle of Tabuk." },
-  { id: 22, unit: 23, section: 0, prompt: "What were the Background and Preparations for Tabuk?" },
+  { id: 21, unit: 23, units: [23, 24], prompt: "Provide insights into the Battle of Tabuk." },
+  {
+    id: 22,
+    unit: 23,
+    sections: [0, 1],
+    prompt: "What were the Background and Preparations for Tabuk?",
+  },
   { id: 23, unit: 24, section: 0, prompt: "What occurred On the Way to Tabuk?" },
   { id: 24, unit: 25, prompt: "What happened Between Tabuk and The Farewell Hajj?" },
   { id: 25, unit: 25, section: 0, prompt: "Give details of the Pilgrimage of Abu Bakr." },
@@ -83,24 +102,34 @@ const questions: SourceQuestion[] = [
     section: 2,
     prompt: "What was the significance of the Arrival of Delegations?",
   },
-  { id: 27, unit: 26, section: 0, prompt: "What were the key events during The Farewell Hajj?" },
+  {
+    id: 27,
+    unit: 26,
+    sections: [0, 1, 2],
+    prompt: "What were the key events during The Farewell Hajj?",
+  },
   {
     id: 28,
     unit: 26,
-    section: 2,
+    units: [26, 27],
     prompt: "How was the Mission Completed, and what marked The Final Departure?",
   },
   { id: 29, unit: 27, section: 0, prompt: "What events preceded The Prophet's Death?" },
   {
     id: 30,
     unit: 27,
-    section: 1,
+    sections: [1, 2],
     prompt: "Can you elaborate on the Illness and Death of The Prophet?",
   },
   { id: 31, unit: 28, prompt: "Provide insights into the Household of The Prophet." },
   { id: 32, unit: 28, section: 0, prompt: "What is meant by A Human Messenger?" },
   { id: 33, unit: 29, section: 0, prompt: "What are the Ethics of The Prophet?" },
-  { id: 34, unit: 29, section: 1, prompt: "Discuss the Virtues and Peculiarities of The Prophet." },
+  {
+    id: 34,
+    unit: 29,
+    sections: [1, 2],
+    prompt: "Discuss the Virtues and Peculiarities of The Prophet.",
+  },
 ];
 
 function lessonFor(unit: number) {
@@ -110,10 +139,25 @@ function lessonFor(unit: number) {
 }
 
 function answerFor(question: SourceQuestion) {
+  if (question.answer) return question.answer;
+  if (question.units) {
+    return question.units.flatMap((unit) =>
+      lessonFor(unit).learningSections.map((section) => `${section.title}: ${section.body}`),
+    );
+  }
   const lesson = lessonFor(question.unit);
+  if (question.sections) {
+    return question.sections.map((sectionIndex) => {
+      const section = lesson.learningSections[sectionIndex];
+      if (!section) throw new Error(`Missing SER lesson ${question.unit} section ${sectionIndex}`);
+      return `${section.title}: ${section.body}`;
+    });
+  }
   if (question.section !== undefined) {
     const section = lesson.learningSections[question.section];
-    return section ? [section.body] : [lesson.summary];
+    if (!section)
+      throw new Error(`Missing SER lesson ${question.unit} section ${question.section}`);
+    return [section.body];
   }
   return lesson.learningSections.map((section) => `${section.title}: ${section.body}`);
 }
