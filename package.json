@@ -10,6 +10,7 @@
     "content:ser": "node scripts/generate-ser-with-fallback-v2.cjs && node scripts/apply-ser-editorial-v3.cjs && prettier --write src/lib/courses/ser.ts",
     "content:final-study-answers": "node scripts/generate-final-study-answers.cjs && prettier --write src/lib/tafseer-final-study-answers.ts",
     "content": "pnpm run content:taf && pnpm run content:had && pnpm run content:ser && pnpm run content:final-study-answers",
+    "test:ser": "node scripts/validate-ser-quiz.cjs",
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",

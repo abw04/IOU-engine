@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CourseCourseIdRouteImport } from './routes/course.$courseId'
 import { Route as CourseHadFinalStudyRouteImport } from './routes/course.had.final-study'
+import { Route as CourseHadQuizRouteImport } from './routes/course.had.quiz'
 import { Route as CourseSerFinalStudyRouteImport } from './routes/course.ser.final-study'
 import { Route as CourseSerQuizRouteImport } from './routes/course.ser.quiz'
 import { Route as CourseTafFinalStudyRouteImport } from './routes/course.taf.final-study'
@@ -29,6 +30,11 @@ const CourseCourseIdRoute = CourseCourseIdRouteImport.update({
 const CourseHadFinalStudyRoute = CourseHadFinalStudyRouteImport.update({
   id: '/course/had/final-study',
   path: '/course/had/final-study',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CourseHadQuizRoute = CourseHadQuizRouteImport.update({
+  id: '/course/had/quiz',
+  path: '/course/had/quiz',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CourseSerFinalStudyRoute = CourseSerFinalStudyRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/course/$courseId': typeof CourseCourseIdRoute
   '/course/had/final-study': typeof CourseHadFinalStudyRoute
+  '/course/had/quiz': typeof CourseHadQuizRoute
   '/course/ser/final-study': typeof CourseSerFinalStudyRoute
   '/course/ser/quiz': typeof CourseSerQuizRoute
   '/course/taf/final-study': typeof CourseTafFinalStudyRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/course/$courseId': typeof CourseCourseIdRoute
   '/course/had/final-study': typeof CourseHadFinalStudyRoute
+  '/course/had/quiz': typeof CourseHadQuizRoute
   '/course/ser/final-study': typeof CourseSerFinalStudyRoute
   '/course/ser/quiz': typeof CourseSerQuizRoute
   '/course/taf/final-study': typeof CourseTafFinalStudyRoute
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/course/$courseId': typeof CourseCourseIdRoute
   '/course/had/final-study': typeof CourseHadFinalStudyRoute
+  '/course/had/quiz': typeof CourseHadQuizRoute
   '/course/ser/final-study': typeof CourseSerFinalStudyRoute
   '/course/ser/quiz': typeof CourseSerQuizRoute
   '/course/taf/final-study': typeof CourseTafFinalStudyRoute
@@ -78,6 +87,7 @@ export interface FileRouteTypes {
     | '/'
     | '/course/$courseId'
     | '/course/had/final-study'
+    | '/course/had/quiz'
     | '/course/ser/final-study'
     | '/course/ser/quiz'
     | '/course/taf/final-study'
@@ -86,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/course/$courseId'
     | '/course/had/final-study'
+    | '/course/had/quiz'
     | '/course/ser/final-study'
     | '/course/ser/quiz'
     | '/course/taf/final-study'
@@ -94,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/course/$courseId'
     | '/course/had/final-study'
+    | '/course/had/quiz'
     | '/course/ser/final-study'
     | '/course/ser/quiz'
     | '/course/taf/final-study'
@@ -103,6 +115,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CourseCourseIdRoute: typeof CourseCourseIdRoute
   CourseHadFinalStudyRoute: typeof CourseHadFinalStudyRoute
+  CourseHadQuizRoute: typeof CourseHadQuizRoute
   CourseSerFinalStudyRoute: typeof CourseSerFinalStudyRoute
   CourseSerQuizRoute: typeof CourseSerQuizRoute
   CourseTafFinalStudyRoute: typeof CourseTafFinalStudyRoute
@@ -129,6 +142,13 @@ declare module '@tanstack/react-router' {
       path: '/course/had/final-study'
       fullPath: '/course/had/final-study'
       preLoaderRoute: typeof CourseHadFinalStudyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/course/had/quiz': {
+      id: '/course/had/quiz'
+      path: '/course/had/quiz'
+      fullPath: '/course/had/quiz'
+      preLoaderRoute: typeof CourseHadQuizRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/course/ser/final-study': {
@@ -159,6 +179,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CourseCourseIdRoute: CourseCourseIdRoute,
   CourseHadFinalStudyRoute: CourseHadFinalStudyRoute,
+  CourseHadQuizRoute: CourseHadQuizRoute,
   CourseSerFinalStudyRoute: CourseSerFinalStudyRoute,
   CourseSerQuizRoute: CourseSerQuizRoute,
   CourseTafFinalStudyRoute: CourseTafFinalStudyRoute,

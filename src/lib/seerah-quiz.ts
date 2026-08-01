@@ -1119,10 +1119,10 @@ const screenshotQuestions = [
     module: 16,
     number: 1,
     question: "The Bedouins residing around Madinah consist of.... popular tribes",
-    options: ["10", "12", "14", "8", "none of the options"],
-    correct: 1,
-    screenshotStatus: null,
-    screenshotSelectedIndex: null,
+    options: ["5", "7", "12", "6", "3"],
+    correct: 3,
+    screenshotStatus: "correct",
+    screenshotSelectedIndex: 3,
     source: "Screenshot / Module 16 / Question 1",
   },
   {
@@ -1723,10 +1723,10 @@ const screenshotQuestions = [
     number: 1,
     question:
       "Out of the 15 hypocrites who wanted to cause commotion for the Prophet (s.a.w.) on a narrow mountain pass,... were excused",
-    options: ["5", "10", "12", "3", "none of the options"],
-    correct: 1,
-    screenshotStatus: null,
-    screenshotSelectedIndex: null,
+    options: ["7", "10", "2", "4", "3"],
+    correct: 4,
+    screenshotStatus: "correct",
+    screenshotSelectedIndex: 4,
     source: "Screenshot / Module 24 / Question 1",
   },
   {
@@ -2107,9 +2107,9 @@ const screenshotQuestions = [
     number: 2,
     question: "Among the peculiarities of the Prophet is that he was born circumcised.",
     options: ["True", "False"],
-    correct: 0,
-    screenshotStatus: null,
-    screenshotSelectedIndex: null,
+    correct: 1,
+    screenshotStatus: "correct",
+    screenshotSelectedIndex: 1,
     source: "Screenshot / Module 29 / Question 2",
   },
   {
@@ -2215,9 +2215,9 @@ const screenshotQuestions = [
       "it was during the harvest period",
       "Quraysh had warned them earlier",
     ],
-    correct: 3,
-    screenshotStatus: null,
-    screenshotSelectedIndex: null,
+    correct: 1,
+    screenshotStatus: "correct",
+    screenshotSelectedIndex: 1,
     source: "Screenshot / Module 30 / Question 4",
   },
   {
@@ -2239,11 +2239,662 @@ const screenshotQuestions = [
   },
 ] as const;
 
-export const seerahQuizQuestions: SeerahQuizQuestion[] = screenshotQuestions.map((question) => ({
-  ...question,
-  moduleTitle: `Module ${String(question.module).padStart(2, "0")}`,
-  explanation: `Transcript answer: ${question.options[question.correct]}. Review the Module ${String(question.module).padStart(2, "0")} transcript for the supporting context.`,
-}));
+type SeerahQuizCorrection = Partial<Pick<SeerahQuizQuestion, "question" | "options" | "correct">>;
+
+// The source captures contain OCR artefacts and, in a few places, incomplete
+// option lists. Keep the raw capture records above for provenance, but expose
+// only the corrected copy to the quiz UI.
+const seerahQuizCorrections: Record<string, SeerahQuizCorrection> = {
+  "ser-screenshot-m01-q03": {
+    question: "is a fundamental consideration in the field of As-Sirah (Prophetic Biography)",
+  },
+  "ser-screenshot-m01-q05": {
+    question:
+      "Al-mabadi al-asharah (the ten components) of every shari'ah field of study is a reference to",
+  },
+  "ser-screenshot-m02-q01": {
+    options: [
+      "create a threat for the idolaters",
+      "preserve the religion and its adherents",
+      "check the excesses of the Jews",
+      "push for expansionism",
+      "exterminate the disbelievers",
+    ],
+  },
+  "ser-screenshot-m02-q02": {
+    question:
+      "Lunar arrangement of time is universal in terms of days and months and not in terms of years due to different",
+    options: [
+      "modernization",
+      "human evolution and civilization",
+      "astronomical school of thought",
+      "mathematical calculation",
+      "horoscopic consideration",
+    ],
+  },
+  "ser-screenshot-m02-q03": {
+    options: [
+      "natural orientation only",
+      "both lunar and solar orientations",
+      "solar orientation only",
+      "lunar orientation only",
+      "cosmological orientation only",
+    ],
+  },
+  "ser-screenshot-m02-q04": {
+    question: "In ........ of 1H, the Prophet (s.a.w.) consummated his marriage with 'Aishah",
+  },
+  "ser-screenshot-m02-q05": {
+    question:
+      "According to a claim of Al-Waqidi, the Prophet (s.a.w.) sent both Zayd bn Harithah and Abu Rafi' with two camels and ........ to convey his family and that of Abu Bakr from Makkah",
+    options: ["750 dirhams", "500 dinars", "500 dirhams", "700 dirhams", "none of the options"],
+  },
+  "ser-screenshot-m03-q01": {
+    question:
+      "According to a very weak claim of the biographers, the first battle of the Prophet is",
+  },
+  "ser-screenshot-m03-q03": {
+    options: ["three", "two", "seven", "four", "five"],
+  },
+  "ser-screenshot-m03-q04": {
+    options: ["3H", "1H", "2H", "none of the options", "4H"],
+  },
+  "ser-screenshot-m03-q05": {
+    options: ["Zuhr", "Asr", "Subh", "Maghrib", "'Isha"],
+  },
+  "ser-screenshot-m04-q01": {
+    question: "A core factor that gave the Muslim army victory in the Battle of Badr is",
+  },
+  "ser-screenshot-m04-q02": {
+    question:
+      'The narration that Abu Hudhayfah bn \'Utbah, after hearing the instruction of the Prophet (s.a.w.) about Bani Abdul-Muttalib, made this statement: "So, we should kill our fathers, children, brothers, and kinsmen and allow [the likes] of Al-Abbas?!" is',
+  },
+  "ser-screenshot-m04-q03": {
+    options: ["1:5", "1:3", "2:4", "1:2", "1:7"],
+  },
+  "ser-screenshot-m04-q05": {
+    options: [
+      "Umayyah bn Khallaf",
+      "Abu Jahl",
+      "'Utbah bn Rabiah",
+      "Abu Sufyan",
+      "Khalid bn Al-Walid",
+    ],
+  },
+  "ser-screenshot-m05-q01": {
+    options: ["16, 80", "60, 48", "46, 11", "70, 70", "unknown"],
+  },
+  "ser-screenshot-m05-q04": {
+    options: [
+      "died in Badr as a disbeliever",
+      "none of the options",
+      "did not attend Badr",
+      "became a Muslim later",
+      "committed suicide",
+    ],
+  },
+  "ser-screenshot-m06-q01": {
+    question:
+      "Both Ibn Ishaq and Al-Waqidi agreed, in terms of number, that....... military operations occurred between the Battles of Badr and Uhud",
+  },
+  "ser-screenshot-m06-q02": {
+    options: ["shirk and kufr", "disbelief and evil", "hatred", "purity", "sincerity and taqwa"],
+  },
+  "ser-screenshot-m06-q03": {
+    question:
+      "After the assassination of Ka'b bn Al-Ashraf, the Jews and the idolaters of Madinah officially put an end to their mischiefs and rebellion by a ratified document called the",
+  },
+  "ser-screenshot-m06-q04": {
+    options: [
+      "the hypocrites and the Jews",
+      "the Jews only",
+      "Bedouins",
+      "the hypocrites",
+      "the idolaters and the hypocrites",
+    ],
+  },
+  "ser-screenshot-m07-q01": {
+    question: "The on-foot archers under the command of 'Abdullah bn Jubayr were",
+  },
+  "ser-screenshot-m07-q02": {
+    question: "In respect to the initial loss and later victory in Uhud",
+    options: [
+      "nothing is known prior to the battle",
+      "Hamzah related it to the Prophet (s.a.w.)",
+      "Allah revealed an ayah",
+      "the Prophet (s.a.w.) dreamt about it",
+      "Allah made 'Umar see it in his sleep",
+    ],
+  },
+  "ser-screenshot-m07-q03": {
+    options: [
+      "Sha'ban of the 3H",
+      "Sha'ban of the 2H",
+      "Shawwal of the 3H",
+      "Safar of the 3H",
+      "Shawwal of the 2H",
+    ],
+  },
+  "ser-screenshot-m07-q04": {
+    options: ["Bani Sa'id", "Bani Salamah", "Bani Tamim", "Bani Salimah", "Bani Sulaym"],
+  },
+  "ser-screenshot-m07-q05": {
+    question:
+      "According to popular submission of biographers, out of the 1000 combatants of the Muslim army, Ibn Salul deserted with ........",
+  },
+  "ser-screenshot-m08-q02": {
+    question:
+      "It is authentically established that Talhah bn 'Ubaydullah lost his two incisors while removing the pieces of helmet that sank into the forehead of the Prophet (s.a.w.)",
+  },
+  "ser-screenshot-m08-q04": {
+    options: ["65", "49", "44", "47", "70"],
+  },
+  "ser-screenshot-m08-q05": {
+    question: "According to ........, the Battle of Uhud was a victory",
+  },
+  "ser-screenshot-m09-q01": {
+    options: [
+      "three days after Uhud",
+      "five days before Uhud",
+      "two days after Uhud",
+      "the next day of Uhud",
+      "a week prior to Uhud",
+    ],
+  },
+  "ser-screenshot-m09-q03": {
+    options: [
+      "reported by Ibn 'Umar",
+      "reported by Bayhaqiy with good sanad",
+      "authentic by mursal",
+      "baseless",
+      "agreed upon by early biographers",
+    ],
+  },
+  "ser-screenshot-m09-q04": {
+    question:
+      "In the Expedition of Ar-Raji, the Prophet (s.a.w.) dispatched .... Muslim soldiers on intelligence gathering",
+    options: ["17", "7", "10", "3", "30"],
+    correct: 2,
+  },
+  "ser-screenshot-m10-q01": {
+    question: "........, one of the wives of the Prophet (s.a.w.) is known as Ummu Masakin",
+  },
+  "ser-screenshot-m10-q02": {
+    question:
+      "According to biographical suggestion, the educational envoy of the Prophet (s.a.w.) to Banu 'Amir was headed by",
+  },
+  "ser-screenshot-m10-q04": {
+    question:
+      "Allah permitted the Muslims during the besiegement of the fortress of Banu An-Nadir to proportionally cut down and burn their date palms out of necessity to",
+    options: [
+      "deny Muslims any war gain",
+      "none of the options",
+      "show enmity",
+      "humiliate them",
+      "make them suffer",
+    ],
+  },
+  "ser-screenshot-m10-q05": {
+    question:
+      "After the demise of Abu Salamah, ........ married Ummu Salamah after her 'iddah (waiting period)",
+  },
+  "ser-screenshot-m11-q01": {
+    question: "Khandak is another name for the Battle of Al-Ahzab because of the",
+  },
+  "ser-screenshot-m11-q02": {
+    question:
+      "........ was the companion who invited the Prophet (s.a.w.) to eat in his house during the digging of the trench",
+  },
+  "ser-screenshot-m11-q05": {
+    question: "Allah granted the Muslims victory in Al-Ahzab",
+    options: [
+      "by sending a violent east wind and angels against the enemy forces",
+      "by causing confusion within the ranks of the enemy forces",
+      "through the pebbles dropped on the enemy forces by a flock of birds",
+      "by a storm",
+      "because of the huge combatants of the Muslim camp",
+    ],
+  },
+  "ser-screenshot-m12-q03": {
+    question:
+      "In respect to the reward of the believers who fulfilled their promise with Allah and the hypocrites who violated their promise with Him, He says: (That Allah may reward the truthful for their truth and punish the hypocrites if He wills or...)",
+    options: [
+      "force them to believe",
+      "seal up their hearts",
+      "show them His mercy",
+      "accept their repentance",
+      "cause them harm",
+    ],
+  },
+  "ser-screenshot-m12-q04": {
+    question:
+      "The adjudication of Sa'd bn Mu'adh in respect to the defiantly rebellious Jews of Banu Al-Qurayzah is that their combatant men should be killed and their women and children",
+    options: [
+      "taken as captives",
+      "released unconditionally",
+      "sold to the slave market of Hejaz",
+      "buried alive",
+      "exiled",
+    ],
+  },
+  "ser-screenshot-m12-q05": {
+    question:
+      "........ informed the Prophet (s.a.w.) after returning from the Battle of Al-Ahzab to march to Banu Al-Qurayzah immediately with his army",
+    options: ["Dihyah Al-Kalbiy", "Allah", "Hamzah", "Ibn Abi Al-Huqayq", "No one"],
+  },
+  "ser-screenshot-m13-q01": {
+    question:
+      "Authentically, the special squad that carried out the killing of Abu Raf' was headed by",
+    options: [
+      "Jibril",
+      "Muhammad bn Maslamah",
+      "Salamah bn Al-Akwa'",
+      "Abdullah bn Atik",
+      "'Aliy bn Abi Talib",
+    ],
+  },
+  "ser-screenshot-m13-q03": {
+    question: "Abu Rafi was an influential...... businessman",
+  },
+  "ser-screenshot-m13-q05": {
+    options: [
+      "meat and Tharid (Arabian porridge)",
+      "date and milk",
+      "wine and meat",
+      "date and barley",
+      "bread and meat",
+    ],
+  },
+  "ser-screenshot-m14-q01": {
+    question: "Aishah was indicted of the slander by revelation contained in Surah",
+  },
+  "ser-screenshot-m14-q03": {
+    question:
+      "During the Battle of Bani Al-Mustalaq, the companion that heard the perfidious and heretic statement of Ibn Salul and reported to the Prophet (s.a.w.) is",
+    options: ["Jabir bn Abdullah", "'Umar", "Ibn Mas'ud", "Sa'd bn Abi Waqqas", "Zayd bn Arqam"],
+  },
+  "ser-screenshot-m14-q04": {
+    options: [
+      "he was Shaytan in disguise and could not be killed",
+      "he was very powerful",
+      "it was likely to result in internal war in Madinah",
+      "the Prophet (s.a.w.) married one of his daughters",
+      "the consequence might affect the da'wah",
+    ],
+  },
+  "ser-screenshot-m14-q05": {
+    options: [
+      "agreed it was in Sha'ban of the 5H",
+      "differed",
+      "agreed it was in Sha'ban of the 6H",
+      "agreed it was in the 4H",
+      "none of the options",
+    ],
+  },
+  "ser-screenshot-m15-q04": {
+    question:
+      "The hadithic investigative approach to studying the Prophetic biography is better and safer than the popular story-telling non-investigative approach because",
+    options: [
+      "that is the opinion of modern biographers",
+      "the Sunnah instituted it",
+      "the entire life of the Prophet (s.a.w.) represents a legal model in Islam",
+      "the muhaddithun are better in verification analysis than biographers",
+      "it is very strict without compromise",
+    ],
+  },
+  "ser-screenshot-m16-q02": {
+    options: ["1900", "1500", "1700", "1300", "1400"],
+  },
+  "ser-screenshot-m17-q02": {
+    question:
+      "........ was the last person sent by Quraysh before the two parties agreed to a pact",
+    options: [
+      "none of the options",
+      "Suhayl bn 'Amr",
+      "'Urwah bn Mas'ud",
+      "Al-Hils bn Alqamah",
+      "Mikraz bn Hafs",
+    ],
+  },
+  "ser-screenshot-m17-q05": {
+    question:
+      "Based on careful study of the life of Abu Talib, it could be said that he was caught between: 1. Fulfilling the trust Abdul-Muttalib entrusted to him; 2. ...",
+  },
+  "ser-screenshot-m18-q01": {
+    question:
+      "Before leaving Al-Hudaybiyah, ........ men of Quraysh attempted to assassinate the Prophet (s.a.w.)",
+  },
+  "ser-screenshot-m18-q02": {
+    question: "One of the lessons of Al-Hudaybiyyah is to ........",
+    options: [
+      "none of the options",
+      "avoid impulsiveness and be prudent",
+      "avoid agreement with a disbeliever",
+      "be zealous with religious matter always",
+      "be adamant in all situations",
+    ],
+  },
+  "ser-screenshot-m18-q04": {
+    question:
+      "The claim that the da'wah invitation letters were dispatched after Al-Hudaybiyyah in Muharram of 7H is made by ........",
+  },
+  "ser-screenshot-m19-q02": {
+    question:
+      "During war, one of the ways to clarify the religious status of the enemy to avoid attacking a mixed population of non-Muslim and Muslim is ........",
+    options: [
+      "the hearing of adhan",
+      "the seeing of a white flag",
+      "the presence of dome-like structures",
+      "none of the options",
+      "the presence of bearded men",
+    ],
+  },
+  "ser-screenshot-m19-q05": {
+    options: [
+      "the Prophet (s.a.w.) was angry",
+      "she attempted killing the Prophet (s.a.w.)",
+      "Bishr bn Al-Bara died from the poison",
+      "she laughed after poisoning the Prophet (s.a.w.)",
+      "the Jews contracted her",
+    ],
+  },
+  "ser-screenshot-m20-q01": {
+    question:
+      "........ opined that the Prophet (s.a.w.) solemnized marriage with Maymunah while he was in a state of ihram",
+  },
+  "ser-screenshot-m20-q02": {
+    options: [
+      "Abdullah bn Mas'ud",
+      "Abu Musa Al-Ash'ariy",
+      "Ja'far bn Abi Talib",
+      "Abu Amir",
+      "none of the options",
+    ],
+  },
+  "ser-screenshot-m20-q03": {
+    options: [
+      "Abdullah bn Mas'ud",
+      "Abu Musa Al-Ash'ariy",
+      "Asma' bint 'Umays",
+      "All of the options",
+      "Ja'far bn Abi Talib",
+    ],
+  },
+  "ser-screenshot-m20-q04": {
+    options: [
+      "big mountain in the east of Makkah",
+      "big alley in the north of Makkah",
+      "a popular water place beside Al-Ghamim",
+      "place of ihram",
+      "well on top of a mountain",
+    ],
+  },
+  "ser-screenshot-m20-q05": {
+    question: "It is a matter of agreement that the compensatory 'umrah took place in",
+  },
+  "ser-screenshot-m21-q01": {
+    question: "Islamically, once a treaty is violated, the enemy state",
+    options: [
+      "must pay compensation to the Muslim state",
+      "should be forced to fulfill the truce",
+      "automatically becomes a level-two ally",
+      "has lost the peace status and it is allowed to be fought",
+      "must produce the violators for punishment and the truce remains valid",
+    ],
+  },
+  "ser-screenshot-m21-q02": {
+    question:
+      "Quraysh violated the pact by supporting the onslaught of Bani Bakr, their ally, on Khuza'ah, the ally of Madinah. This is regarded as a violation according to",
+    options: [
+      "personal opinion of Muhammad (s.a.w.)",
+      "submission of Abu Sufyan",
+      "popular old convention in international relations",
+      "Qur'anic verse in Surah An-Nasr",
+      "the provision of the Pact",
+    ],
+  },
+  "ser-screenshot-m21-q04": {
+    question:
+      "The Ansar initially thought that the general amnesty the Prophet (s.a.w.) gave the Quraysh was out of tribal favouritism and leniency towards his kinsmen",
+    options: [
+      "People of Sulaym",
+      "People of Muzaynah",
+      "Ansar",
+      "People of Khuza'ah",
+      "People of Khuza'ah",
+    ],
+  },
+  "ser-screenshot-m21-q05": {
+    question: "In respect to the Conquest of Makkah, the biographers and historians",
+    options: [
+      "agreed over its date of occurrence only",
+      "disagreed over its date of occurrence",
+      "agreed over its cause and not over its date",
+      "none of the options",
+      "agreed over its date of occurrence and the cause",
+    ],
+  },
+  "ser-screenshot-m22-q01": {
+    options: ["Nakhlah", "Bani Jadhimah", "Al-Mushallal", "Bani Hudhayl", "Bani Asad"],
+  },
+  "ser-screenshot-m22-q02": {
+    question: "The Battle of Ta'if occurred",
+  },
+  "ser-screenshot-m22-q03": {
+    question:
+      "The allied forces of Hawazin was led by Malik bn 'Awf An-Nasriy, and the army comprises of",
+    options: ["Ghatafan", "Hawazin", "all of the options", "Thaqif", "none of the options"],
+  },
+  "ser-screenshot-m22-q04": {
+    options: [
+      "none of the options",
+      "killed people he was not convinced of their Islam",
+      "destroyed people's farmlands unjustly",
+      "Ibn 'Umar reported as the commander",
+      "was reckless in his address to the idolaters",
+    ],
+  },
+  "ser-screenshot-m22-q05": {
+    question: 'The Battle of Hunayn is mentioned in the Qur\'an by its name "Hunayn"',
+  },
+  "ser-screenshot-m23-q01": {
+    question:
+      "The claim of Ibn Hisham that the Prophet (s.a.w.) ordered the house of a Jew called Suwaylim to be burnt down because he was using it to avert people and discourage them from being mobilized for Tabuk is",
+    options: [
+      "very weak and a sort of historical fabrication",
+      "weak but supported by another sound narration in Bukhariy",
+      "fabricated by the Jews",
+      "authentic content wise but not its sanad",
+      "authentic in terms of sanad",
+    ],
+  },
+  "ser-screenshot-m23-q02": {
+    options: [
+      "Zaynab the wife of Ibn Mas'ud",
+      "Abdur-Rahman bn 'Awf",
+      "'Uthman bn 'Affan",
+      "Abu Bakr",
+      "Abu Talhah",
+    ],
+  },
+  "ser-screenshot-m23-q03": {
+    options: ["no known date", "Sha'ban of 9H", "Rajab of 9H", "Muharram of 10H", "Rajab of 10H"],
+  },
+  "ser-screenshot-m23-q04": {
+    question:
+      'Complete this hadith: "Do not enter into the city of those punished people except in a state of crying (i.e., in a state of apprehension, soberness, and reflection) lest ........"',
+  },
+  "ser-screenshot-m23-q05": {
+    options: [
+      "authentic",
+      "weak and conflicting",
+      "disputed",
+      "seconded by Dr. Akram Al-Umariy",
+      "supported by other biographers",
+    ],
+  },
+  "ser-screenshot-m24-q01": {
+    options: ["7", "10", "2", "4", "3"],
+    correct: 4,
+  },
+  "ser-screenshot-m24-q02": {
+    question:
+      'On the night they camped at Tabuk, the Prophet (s.a.w.) announced: "Verily, ........ tonight; thus, none of you should be standing. And whosoever has a camel should stake it". Complete it',
+    options: [
+      "some jinns will parade the valley",
+      "white wolves will appear",
+      "some angels will descend",
+      "a strong wind will blow",
+      "Allah will send upon us a very cold breeze",
+    ],
+  },
+  "ser-screenshot-m24-q03": {
+    options: [
+      "five days after Tabuk",
+      "the very day of Tabuk",
+      "exactly two months after Tabuk",
+      "some days after Tabuk",
+      "on the day the Prophet returned from Tabuk",
+    ],
+    correct: 3,
+  },
+  "ser-screenshot-m25-q01": {
+    options: [
+      "all of the options",
+      "started after the Haj of the 10H",
+      "none of the options",
+      "started after the Battle of Ta'if",
+      "started in the 9H",
+    ],
+  },
+  "ser-screenshot-m25-q02": {
+    question: "The delegation with a leprous person among them is",
+  },
+  "ser-screenshot-m25-q03": {
+    question: "Prior to the death of the Prophet (s.a.w.), he ordered that",
+    options: [
+      "the delegates be treated well and provided for as he used to do",
+      "a complete review of the delegation policy",
+      "reception of delegates should stop",
+      "the stoppage of non-Arab delegations",
+      "none of the options",
+    ],
+  },
+  "ser-screenshot-m25-q04": {
+    question:
+      'Complete this hadith of the Prophet (s.a.w.): "The best of the people of the East is......, while people embrace Islam involuntarily, they embraced it voluntarily"',
+    options: ["Bani Tamim", "Thaqif", "Bani Hanifah", "Abdul-Qays", "the People of Yemen"],
+  },
+  "ser-screenshot-m25-q05": {
+    question: "........ led the Haj of the 9H",
+    options: ["'Aliy", "The Prophet (s.a.w.)", "Abu Bakr", "'Uthman bn Talhah", "Abu Sufyan"],
+  },
+  "ser-screenshot-m26-q01": {
+    question: "During the 3 days of At-Tashriq",
+  },
+  "ser-screenshot-m26-q02": {
+    options: [
+      "Tarwiyah, Arafah, An-Nahr, At-Tashriq and An-Nafr",
+      "Tarwiyah, An-Nafr, Arafah, An-Nahr, and At-Tashriq",
+      "Arafah, Tarwiyah, An-Nafr, An-Nahr and At-Tashriq",
+      "'Arafah, Tarwiyah, An-Nahr, An-Nafr, and At-Tashriq",
+      "none of the options",
+    ],
+  },
+  "ser-screenshot-m26-q04": {
+    question:
+      "The ayah: (This day I have perfected for you your religion, completed My favor upon you, and have approved for you Islam as religion) (Qur'an 5:3) was revealed on the day of ........ during the Farewell Haj",
+  },
+  "ser-screenshot-m26-q05": {
+    question:
+      "The completeness and comprehensiveness of Islam is not only in its legislation of basis but in its",
+  },
+  "ser-screenshot-m27-q01": {
+    options: ["4 days", "5 days", "2 days", "3 days", "7 days"],
+  },
+  "ser-screenshot-m27-q04": {
+    question:
+      "In one of the indirect farewell sermons of the Prophet (s.a.w.), what he feared most for the ummah is",
+  },
+  "ser-screenshot-m27-q05": {
+    question:
+      "Close to the illness and death of the Prophet (s.a.w.), he used to observe voluntary prayer ........ and did i'tikaf for ........ days",
+  },
+  "ser-screenshot-m28-q01": {
+    question:
+      'The claim by the apologetic "progressive" figures that istisrar (concubinage) in Islam is abrogated is',
+    options: [
+      "very relevant and Islamic",
+      "correct using some maxims of fiqh",
+      "false, unorthodox and unscientific",
+      "archaic considering modern trend",
+      "considerable because it is outdated",
+    ],
+  },
+  "ser-screenshot-m28-q02": {
+    options: [
+      '"This life is a [temporary] object of enjoyment; and the best of its objects of enjoyment is a righteous woman: (Muslim: 64-(1467)',
+      "(...then marry those that please you of women) (Qur'an 4:3)",
+      '"...and I marry women. Thus, whosoever abandons my sunnah (i.e., way of life) is not of me. (Bukhariy: 5063)',
+      '"Whosoever among you is capable of marriage (i.e., can bear the responsibilities) should marry. This is because it reduces [illegal] gazing the most and enhances modesty of the sexual organ the most" (Bukhariy: 1905)',
+      "all of the options",
+    ],
+  },
+  "ser-screenshot-m28-q03": {
+    question:
+      "In Islamic legal provisions, Coupledom (marital relationship) is of two types: Nikah and",
+  },
+  "ser-screenshot-m28-q05": {
+    options: [
+      "based on a verse of the Qur'an",
+      "none of the options",
+      "supported by an authentic hadith",
+      "disputable",
+      "agreed upon",
+    ],
+  },
+  "ser-screenshot-m29-q04": {
+    question: "Among the virtues and peculiarities of the Prophet (s.a.w.) is",
+    options: [
+      "none of the options",
+      "all of the options",
+      "that he has no shadow",
+      "that his excretory products are consumed by earth immediately",
+      "that he was created from light",
+    ],
+  },
+  "ser-screenshot-m29-q05": {
+    question:
+      "According to a sound narration reported by Bukhariy (24), the Prophet (s.a.w.) said: *Allow him [adhere to it] because shyness is ........",
+    options: [
+      "part of faith",
+      "part of good manners",
+      "simple",
+      "brings generosity",
+      "essential to success",
+    ],
+  },
+  "ser-screenshot-m30-q04": {
+    correct: 1,
+  },
+  "ser-screenshot-m30-q05": {
+    correct: 1,
+  },
+};
+
+export const seerahQuizQuestions: SeerahQuizQuestion[] = screenshotQuestions.map((question) => {
+  const correction = seerahQuizCorrections[question.id];
+  const options = correction?.options ?? question.options;
+  const correct = correction?.correct ?? question.correct;
+  return {
+    ...question,
+    ...correction,
+    options,
+    correct,
+    moduleTitle: `Module ${String(question.module).padStart(2, "0")}`,
+    explanation: `Transcript answer: ${options[correct]}. Review the Module ${String(question.module).padStart(2, "0")} transcript for the supporting context.`,
+  };
+});
 
 export const seerahQuizModules: SeerahQuizModule[] = Array.from({ length: 30 }, (_, index) => {
   const module = index + 1;

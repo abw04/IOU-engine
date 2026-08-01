@@ -111,6 +111,10 @@ export function SeerahQuizExperience() {
                   Work through five transcript-grounded questions from each of the 30 modules. Your
                   answers stay in this browser so you can return to the questions you missed.
                 </p>
+                <p className="mt-4 max-w-md text-xs leading-relaxed text-ink-faint">
+                  <span className="font-mono text-ink">*</span> In review, marks a correct answer
+                  that was transcript-verified because the screenshot selection was red.
+                </p>
                 <div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-ink-muted">
                   <span className="rounded-full border border-rule px-3 py-1.5 font-mono">
                     {seerahQuizQuestionCount} questions
@@ -348,6 +352,7 @@ function QuestionCard({
 }) {
   const status = getQuestionStatus(question, picked === undefined ? {} : { [question.id]: picked });
   const reveal = mode === "review" || picked !== undefined;
+  const isScreenshotCorrection = question.screenshotStatus === "wrong";
 
   return (
     <article
@@ -390,7 +395,17 @@ function QuestionCard({
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-current/20 font-mono text-[10px] text-ink-faint">
                   {String.fromCharCode(65 + optionIndex)}
                 </span>
-                <span className="flex-1 leading-relaxed">{option}</span>
+                <span className="flex-1 leading-relaxed">
+                  {option}
+                  {reveal && isCorrect && isScreenshotCorrection && (
+                    <span
+                      className="ml-1 font-mono text-error"
+                      title="Transcript-verified correction: the screenshot answer was red"
+                    >
+                      *
+                    </span>
+                  )}
+                </span>
                 {reveal && isCorrect && <Check className="h-4 w-4 shrink-0 text-success" />}
                 {reveal && isWrongPick && <X className="h-4 w-4 shrink-0 text-error" />}
               </button>

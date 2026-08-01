@@ -11,6 +11,7 @@ import { Footer } from "@/components/Footer";
 import { CommandPalette } from "@/components/CommandPalette";
 import { FinalStudyCallout } from "@/components/FinalStudyCallout";
 import { SeerahQuizCallout } from "@/components/SeerahQuizCallout";
+import { HadeethQuizCallout } from "@/components/HadeethQuizCallout";
 import { getCourse, courseIndex } from "@/lib/course-data";
 import { Link } from "@tanstack/react-router";
 
@@ -121,6 +122,7 @@ function CoursePage() {
           <FinalStudyCallout courseId={courseId} />
         )}
         {courseId === "ser" && <SeerahQuizCallout />}
+        {courseId === "had" && <HadeethQuizCallout />}
         <MindMap course={course} completed={completed} onJumpLesson={jumpToLesson} />
         <Workspace
           studyMode={studyMode}
