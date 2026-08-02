@@ -12,6 +12,7 @@ import { CommandPalette } from "@/components/CommandPalette";
 import { FinalStudyCallout } from "@/components/FinalStudyCallout";
 import { SeerahQuizCallout } from "@/components/SeerahQuizCallout";
 import { HadeethQuizCallout } from "@/components/HadeethQuizCallout";
+import { TafQuizCallout } from "@/components/TafQuizCallout";
 import { getCourse, courseIndex } from "@/lib/course-data";
 import { Link } from "@tanstack/react-router";
 
@@ -121,6 +122,7 @@ function CoursePage() {
         {(courseId === "taf" || courseId === "had" || courseId === "ser") && (
           <FinalStudyCallout courseId={courseId} />
         )}
+        {courseId === "taf" && <TafQuizCallout />}
         {courseId === "ser" && <SeerahQuizCallout />}
         {courseId === "had" && <HadeethQuizCallout />}
         <MindMap course={course} completed={completed} onJumpLesson={jumpToLesson} />

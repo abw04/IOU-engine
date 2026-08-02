@@ -16,6 +16,7 @@ import { Route as CourseHadQuizRouteImport } from './routes/course.had.quiz'
 import { Route as CourseSerFinalStudyRouteImport } from './routes/course.ser.final-study'
 import { Route as CourseSerQuizRouteImport } from './routes/course.ser.quiz'
 import { Route as CourseTafFinalStudyRouteImport } from './routes/course.taf.final-study'
+import { Route as CourseTafQuizRouteImport } from './routes/course.taf.quiz'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +53,11 @@ const CourseTafFinalStudyRoute = CourseTafFinalStudyRouteImport.update({
   path: '/course/taf/final-study',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CourseTafQuizRoute = CourseTafQuizRouteImport.update({
+  id: '/course/taf/quiz',
+  path: '/course/taf/quiz',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +67,7 @@ export interface FileRoutesByFullPath {
   '/course/ser/final-study': typeof CourseSerFinalStudyRoute
   '/course/ser/quiz': typeof CourseSerQuizRoute
   '/course/taf/final-study': typeof CourseTafFinalStudyRoute
+  '/course/taf/quiz': typeof CourseTafQuizRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,6 +77,7 @@ export interface FileRoutesByTo {
   '/course/ser/final-study': typeof CourseSerFinalStudyRoute
   '/course/ser/quiz': typeof CourseSerQuizRoute
   '/course/taf/final-study': typeof CourseTafFinalStudyRoute
+  '/course/taf/quiz': typeof CourseTafQuizRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +88,7 @@ export interface FileRoutesById {
   '/course/ser/final-study': typeof CourseSerFinalStudyRoute
   '/course/ser/quiz': typeof CourseSerQuizRoute
   '/course/taf/final-study': typeof CourseTafFinalStudyRoute
+  '/course/taf/quiz': typeof CourseTafQuizRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +100,7 @@ export interface FileRouteTypes {
     | '/course/ser/final-study'
     | '/course/ser/quiz'
     | '/course/taf/final-study'
+    | '/course/taf/quiz'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +110,7 @@ export interface FileRouteTypes {
     | '/course/ser/final-study'
     | '/course/ser/quiz'
     | '/course/taf/final-study'
+    | '/course/taf/quiz'
   id:
     | '__root__'
     | '/'
@@ -109,6 +120,7 @@ export interface FileRouteTypes {
     | '/course/ser/final-study'
     | '/course/ser/quiz'
     | '/course/taf/final-study'
+    | '/course/taf/quiz'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -119,6 +131,7 @@ export interface RootRouteChildren {
   CourseSerFinalStudyRoute: typeof CourseSerFinalStudyRoute
   CourseSerQuizRoute: typeof CourseSerQuizRoute
   CourseTafFinalStudyRoute: typeof CourseTafFinalStudyRoute
+  CourseTafQuizRoute: typeof CourseTafQuizRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -172,6 +185,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CourseTafFinalStudyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/course/taf/quiz': {
+      id: '/course/taf/quiz'
+      path: '/course/taf/quiz'
+      fullPath: '/course/taf/quiz'
+      preLoaderRoute: typeof CourseTafQuizRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -183,6 +203,7 @@ const rootRouteChildren: RootRouteChildren = {
   CourseSerFinalStudyRoute: CourseSerFinalStudyRoute,
   CourseSerQuizRoute: CourseSerQuizRoute,
   CourseTafFinalStudyRoute: CourseTafFinalStudyRoute,
+  CourseTafQuizRoute: CourseTafQuizRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
