@@ -256,27 +256,7 @@ function LessonBlock({
             </div>
           )}
 
-          <div className="mb-12 max-w-3xl">
-            <div className="text-[10px] uppercase tracking-[0.2em] text-ink-faint mb-4">
-              Study guide
-            </div>
-            <div className="space-y-2">
-              {lesson.learningSections.map((section, i) => (
-                <details
-                  key={`${section.title}-${i}`}
-                  open={i === 0}
-                  className="border-t border-rule py-3 last:border-b"
-                >
-                  <summary className="cursor-pointer font-serif text-xl text-ink">
-                    {section.title}
-                  </summary>
-                  <div className="mt-4 max-w-3xl space-y-4 text-sm md:text-base leading-8 text-ink-muted">
-                    {renderStudyBody(section.body)}
-                  </div>
-                </details>
-              ))}
-            </div>
-          </div>
+          <StudyGuide key={lesson.id} sections={lesson.learningSections} />
 
           {lesson.comparison ? (
             <div className="mb-12 max-w-4xl">
@@ -352,6 +332,49 @@ function LessonBlock({
         </>
       )}
     </article>
+  );
+}
+
+function StudyGuide({ sections }: { sections: Lesson["learningSections"] }) {
+  // Remounted per lesson (keyed by lesson id), so a new lesson starts with only the first item open.
+  const [open, setOpen] = useState<boolean[]>(() => sections.map((_, i) => i === 0));
+  const allOpen = sections.length > 0 && open.every(Boolean);
+
+  const setOne = (index: number, value: boolean) =>
+    setOpen((prev) => (prev[index] === value ? prev : prev.map((v, i) => (i === index ? value : v))));
+
+  return (
+    <div className="mb-12 max-w-3xl">
+      <div className="flex items-baseline justify-between mb-4">
+        <div className="text-[10px] uppercase tracking-[0.2em] text-ink-faint">Study guide</div>
+        {sections.length > 1 && (
+          <button
+            type="button"
+            onClick={() => setOpen(sections.map(() => !allOpen))}
+            aria-expanded={allOpen}
+            className="flex items-center gap-1.5 text-[11px] text-ink-muted hover:text-ink transition-colors"
+          >
+            {allOpen ? <Layers className="h-3 w-3" /> : <BookOpen className="h-3 w-3" />}
+            {allOpen ? "Collapse all" : "Expand all"}
+          </button>
+        )}
+      </div>
+      <div className="space-y-2">
+        {sections.map((section, i) => (
+          <details
+            key={`${section.title}-${i}`}
+            open={open[i] ?? false}
+            onToggle={(e) => setOne(i, (e.currentTarget as HTMLDetailsElement).open)}
+            className="border-t border-rule py-3 last:border-b"
+          >
+            <summary className="cursor-pointer font-serif text-xl text-ink">{section.title}</summary>
+            <div className="mt-4 max-w-3xl space-y-4 text-sm md:text-base leading-8 text-ink-muted">
+              {renderStudyBody(section.body)}
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
   );
 }
 

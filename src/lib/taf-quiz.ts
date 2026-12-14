@@ -69,7 +69,7 @@ function repairMojibake(value: string) {
   return repaired.includes("\uFFFD") ? value.replace(/\uFFFD/g, "") : repaired;
 }
 
-function cleanText(value: string) {
+export function cleanText(value: string) {
   return repairMojibake(value)
     .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')
@@ -86,13 +86,13 @@ function cleanText(value: string) {
     .trim();
 }
 
-function sentenceCase(value: string) {
+export function sentenceCase(value: string) {
   return cleanText(value).replace(/^([^A-Za-z]*)([a-z])/, (_, prefix, firstLetter) => {
     return `${prefix}${firstLetter.toUpperCase()}`;
   });
 }
 
-function parseQuestionBank(markdown: string) {
+export function parseQuestionBank(markdown: string) {
   const parsed: MutableQuestion[] = [];
   let test = 0;
   let current: MutableQuestion | null = null;

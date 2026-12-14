@@ -9,6 +9,16 @@ import {
   glossary as hadGlossary,
 } from "./courses/had";
 import {
+  courseMetadata as had102Metadata,
+  lessons as had102Lessons,
+  glossary as had102Glossary,
+} from "./courses/had102";
+import {
+  courseMetadata as aqd202Metadata,
+  lessons as aqd202Lessons,
+  glossary as aqd202Glossary,
+} from "./courses/aqd202";
+import {
   courseMetadata as serMetadata,
   lessons as serLessons,
   glossary as serGlossary,
@@ -69,6 +79,8 @@ function createCourseData(
 export const courses = {
   taf: createCourseData(tafMetadata, tafLessons, tafGlossary),
   had: createCourseData(hadMetadata, hadLessons, hadGlossary),
+  had102: createCourseData(had102Metadata, had102Lessons, had102Glossary),
+  aqd202: createCourseData(aqd202Metadata, aqd202Lessons, aqd202Glossary),
   ser: createCourseData(serMetadata, serLessons, serGlossary),
 } satisfies Record<string, CourseData>;
 

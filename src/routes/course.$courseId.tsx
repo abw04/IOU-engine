@@ -9,14 +9,24 @@ import { Workspace } from "@/components/Workspace";
 import { TestingGround } from "@/components/TestingGround";
 import { Footer } from "@/components/Footer";
 import { CommandPalette } from "@/components/CommandPalette";
-import { FinalStudyCallout } from "@/components/FinalStudyCallout";
+import { CourseVerses } from "@/components/CourseVerses";
+import { FinalStudyCallout, MidtermStudyCallout } from "@/components/FinalStudyCallout";
 import { SeerahQuizCallout } from "@/components/SeerahQuizCallout";
 import { HadeethQuizCallout } from "@/components/HadeethQuizCallout";
-import { TafQuizCallout } from "@/components/TafQuizCallout";
+import { Aqd202QuizCallout, Had102QuizCallout, TafQuizCallout } from "@/components/TafQuizCallout";
 import { getCourse, courseIndex } from "@/lib/course-data";
 import { Link } from "@tanstack/react-router";
 
+type CourseSearch = {
+  /** Open this lesson in the workspace, e.g. from a midterm study "From:" link */
+  lesson?: number;
+};
+
 export const Route = createFileRoute("/course/$courseId")({
+  validateSearch: (search: Record<string, unknown>): CourseSearch => {
+    const lesson = Number(search.lesson);
+    return Number.isInteger(lesson) && lesson > 0 ? { lesson } : {};
+  },
   head: ({ params }) => {
     const course = getCourse(params.courseId);
     const title = course?.metadata.title ?? "Course not found";
@@ -44,6 +54,7 @@ export const Route = createFileRoute("/course/$courseId")({
 
 function CoursePage() {
   const { courseId } = Route.useParams();
+  const { lesson } = Route.useSearch();
   const course = getCourse(courseId);
   const [studyMode, setStudyMode] = useState(false);
   const [active, setActive] = useState(1);
@@ -82,6 +93,12 @@ function CoursePage() {
       document.getElementById("workspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 50);
   };
+
+  // Jump to the lesson named in the URL, once the course has loaded.
+  useEffect(() => {
+    if (lesson && course && lesson <= course.lessons.length) jumpToLesson(lesson);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [courseId, lesson]);
 
   if (!course) {
     return (
@@ -122,19 +139,25 @@ function CoursePage() {
         {(courseId === "taf" || courseId === "had" || courseId === "ser") && (
           <FinalStudyCallout courseId={courseId} />
         )}
+        {(courseId === "had102" || courseId === "aqd202") && (
+          <MidtermStudyCallout courseId={courseId} />
+        )}
         {courseId === "taf" && <TafQuizCallout />}
+        {courseId === "had102" && <Had102QuizCallout />}
+        {courseId === "aqd202" && <Aqd202QuizCallout />}
         {courseId === "ser" && <SeerahQuizCallout />}
         {courseId === "had" && <HadeethQuizCallout />}
         <MindMap course={course} completed={completed} onJumpLesson={jumpToLesson} />
         <Workspace
           studyMode={studyMode}
-          active={active}
+          active={Math.min(active, course.lessons.length)}
           setActive={setActive}
           completed={completed}
           toggleComplete={toggleComplete}
           lessons={course.lessons}
         />
-        <TestingGround course={course} />
+        <TestingGround key={courseId} course={course} />
+        <CourseVerses courseId={courseId} lessons={course.lessons} onJumpLesson={jumpToLesson} />
       </main>
       <Footer courseTitle={course.metadata.title} />
       <CommandPalette

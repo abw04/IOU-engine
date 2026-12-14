@@ -141,12 +141,13 @@ export function FinalStudyExperience({
   );
 }
 
-function StudyHeader({
+// Also used by the midterm study pages.
+export function StudyHeader({
   config,
   topic,
   onShowOverview,
 }: {
-  config: FinalStudyExperienceConfig;
+  config: Pick<FinalStudyExperienceConfig, "courseName" | "studyTitle"> & { courseId: string };
   topic?: FinalStudyTopic;
   onShowOverview: () => void;
 }) {
