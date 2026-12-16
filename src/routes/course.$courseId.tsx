@@ -10,7 +10,11 @@ import { TestingGround } from "@/components/TestingGround";
 import { Footer } from "@/components/Footer";
 import { CommandPalette } from "@/components/CommandPalette";
 import { CourseVerses } from "@/components/CourseVerses";
-import { FinalStudyCallout, MidtermStudyCallout } from "@/components/FinalStudyCallout";
+import {
+  FinalStudyCallout,
+  Had102HadithsCallout,
+  MidtermStudyCallout,
+} from "@/components/FinalStudyCallout";
 import { SeerahQuizCallout } from "@/components/SeerahQuizCallout";
 import { HadeethQuizCallout } from "@/components/HadeethQuizCallout";
 import { Aqd202QuizCallout, Had102QuizCallout, TafQuizCallout } from "@/components/TafQuizCallout";
@@ -142,6 +146,7 @@ function CoursePage() {
         {(courseId === "had102" || courseId === "aqd202") && (
           <MidtermStudyCallout courseId={courseId} />
         )}
+        {courseId === "had102" && <Had102HadithsCallout />}
         {courseId === "taf" && <TafQuizCallout />}
         {courseId === "had102" && <Had102QuizCallout />}
         {courseId === "aqd202" && <Aqd202QuizCallout />}

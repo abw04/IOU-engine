@@ -15,6 +15,7 @@ import { Route as CourseAqd202MidtermStudyRouteImport } from './routes/course.aq
 import { Route as CourseAqd202QuizRouteImport } from './routes/course.aqd202.quiz'
 import { Route as CourseHadFinalStudyRouteImport } from './routes/course.had.final-study'
 import { Route as CourseHadQuizRouteImport } from './routes/course.had.quiz'
+import { Route as CourseHad102HadithsRouteImport } from './routes/course.had102.hadiths'
 import { Route as CourseHad102MidtermStudyRouteImport } from './routes/course.had102.midterm-study'
 import { Route as CourseHad102QuizRouteImport } from './routes/course.had102.quiz'
 import { Route as CourseSerFinalStudyRouteImport } from './routes/course.ser.final-study'
@@ -51,6 +52,11 @@ const CourseHadFinalStudyRoute = CourseHadFinalStudyRouteImport.update({
 const CourseHadQuizRoute = CourseHadQuizRouteImport.update({
   id: '/course/had/quiz',
   path: '/course/had/quiz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CourseHad102HadithsRoute = CourseHad102HadithsRouteImport.update({
+  id: '/course/had102/hadiths',
+  path: '/course/had102/hadiths',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CourseHad102MidtermStudyRoute =
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/course/aqd202/quiz': typeof CourseAqd202QuizRoute
   '/course/had/final-study': typeof CourseHadFinalStudyRoute
   '/course/had/quiz': typeof CourseHadQuizRoute
+  '/course/had102/hadiths': typeof CourseHad102HadithsRoute
   '/course/had102/midterm-study': typeof CourseHad102MidtermStudyRoute
   '/course/had102/quiz': typeof CourseHad102QuizRoute
   '/course/ser/final-study': typeof CourseSerFinalStudyRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/course/aqd202/quiz': typeof CourseAqd202QuizRoute
   '/course/had/final-study': typeof CourseHadFinalStudyRoute
   '/course/had/quiz': typeof CourseHadQuizRoute
+  '/course/had102/hadiths': typeof CourseHad102HadithsRoute
   '/course/had102/midterm-study': typeof CourseHad102MidtermStudyRoute
   '/course/had102/quiz': typeof CourseHad102QuizRoute
   '/course/ser/final-study': typeof CourseSerFinalStudyRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/course/aqd202/quiz': typeof CourseAqd202QuizRoute
   '/course/had/final-study': typeof CourseHadFinalStudyRoute
   '/course/had/quiz': typeof CourseHadQuizRoute
+  '/course/had102/hadiths': typeof CourseHad102HadithsRoute
   '/course/had102/midterm-study': typeof CourseHad102MidtermStudyRoute
   '/course/had102/quiz': typeof CourseHad102QuizRoute
   '/course/ser/final-study': typeof CourseSerFinalStudyRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/course/aqd202/quiz'
     | '/course/had/final-study'
     | '/course/had/quiz'
+    | '/course/had102/hadiths'
     | '/course/had102/midterm-study'
     | '/course/had102/quiz'
     | '/course/ser/final-study'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/course/aqd202/quiz'
     | '/course/had/final-study'
     | '/course/had/quiz'
+    | '/course/had102/hadiths'
     | '/course/had102/midterm-study'
     | '/course/had102/quiz'
     | '/course/ser/final-study'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/course/aqd202/quiz'
     | '/course/had/final-study'
     | '/course/had/quiz'
+    | '/course/had102/hadiths'
     | '/course/had102/midterm-study'
     | '/course/had102/quiz'
     | '/course/ser/final-study'
@@ -180,6 +192,7 @@ export interface RootRouteChildren {
   CourseAqd202QuizRoute: typeof CourseAqd202QuizRoute
   CourseHadFinalStudyRoute: typeof CourseHadFinalStudyRoute
   CourseHadQuizRoute: typeof CourseHadQuizRoute
+  CourseHad102HadithsRoute: typeof CourseHad102HadithsRoute
   CourseHad102MidtermStudyRoute: typeof CourseHad102MidtermStudyRoute
   CourseHad102QuizRoute: typeof CourseHad102QuizRoute
   CourseSerFinalStudyRoute: typeof CourseSerFinalStudyRoute
@@ -230,6 +243,13 @@ declare module '@tanstack/react-router' {
       path: '/course/had/quiz'
       fullPath: '/course/had/quiz'
       preLoaderRoute: typeof CourseHadQuizRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/course/had102/hadiths': {
+      id: '/course/had102/hadiths'
+      path: '/course/had102/hadiths'
+      fullPath: '/course/had102/hadiths'
+      preLoaderRoute: typeof CourseHad102HadithsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/course/had102/midterm-study': {
@@ -284,6 +304,7 @@ const rootRouteChildren: RootRouteChildren = {
   CourseAqd202QuizRoute: CourseAqd202QuizRoute,
   CourseHadFinalStudyRoute: CourseHadFinalStudyRoute,
   CourseHadQuizRoute: CourseHadQuizRoute,
+  CourseHad102HadithsRoute: CourseHad102HadithsRoute,
   CourseHad102MidtermStudyRoute: CourseHad102MidtermStudyRoute,
   CourseHad102QuizRoute: CourseHad102QuizRoute,
   CourseSerFinalStudyRoute: CourseSerFinalStudyRoute,

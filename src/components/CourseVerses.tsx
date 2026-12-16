@@ -7,6 +7,8 @@ type CourseVersesProps = {
   courseId: string;
   lessons: Lesson[];
   onJumpLesson: (id: number) => void;
+  /** Overrides the "§ V — …" eyebrow, e.g. on the hadiths page */
+  eyebrow?: string;
 };
 
 // "module-3" → "Module", "lecture-3" → "Lecture"
@@ -15,7 +17,7 @@ function unitLabel(lessons: Lesson[]) {
   return prefix.charAt(0).toUpperCase() + prefix.slice(1);
 }
 
-export function CourseVerses({ courseId, lessons, onJumpLesson }: CourseVersesProps) {
+export function CourseVerses({ courseId, lessons, onJumpLesson, eyebrow }: CourseVersesProps) {
   const verses = getCourseVerses(courseId);
   const [open, setOpen] = useState<boolean[]>(() => verses.map(() => false));
 
@@ -40,7 +42,7 @@ export function CourseVerses({ courseId, lessons, onJumpLesson }: CourseVersesPr
         <div className="flex items-baseline justify-between mb-12 gap-6">
           <div>
             <div className="text-[11px] uppercase tracking-[0.22em] text-ink-faint mb-3">
-              § V — Qur'an verses in this course
+              {eyebrow ?? "§ V — Qur'an verses in this course"}
             </div>
             <h2 className="font-serif text-4xl md:text-5xl">
               {verses.length} verses, and how they are used.

@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import { finalStudyQuestionCount, finalStudyTopics } from "@/lib/final-study";
 import { hadeethFinalStudyQuestionCount, hadeethFinalStudyTopics } from "@/lib/hadeeth-final-study";
 import { seerahFinalStudyQuestionCount, seerahFinalStudyTopics } from "@/lib/seerah-final-study";
+import { had102Hadiths } from "@/lib/course-hadiths/had102";
+import { getCourseVerses } from "@/lib/course-verses";
 import { midtermStudies, type MidtermStudyCourseId } from "@/lib/midterm-study";
 
 export function FinalStudyCallout({ courseId }: { courseId: "taf" | "had" | "ser" }) {
@@ -53,6 +55,18 @@ export function MidtermStudyCallout({ courseId }: { courseId: MidtermStudyCourse
   );
 }
 
+export function Had102HadithsCallout() {
+  const modules = new Set(had102Hadiths.map((h) => h.module)).size;
+  return (
+    <StudyFolioCallout
+      to="/course/had102/hadiths"
+      title="Hadeeth 102 — Hadiths and Verses"
+      description="The hadiths studied in each module, with their narrators, context and how the lecture uses them, plus the Qur'an verses with the Sahih International translation."
+      meta={`${modules} modules · ${had102Hadiths.length} hadiths · ${getCourseVerses("had102").length} verses`}
+    />
+  );
+}
+
 function StudyFolioCallout({
   to,
   title,
@@ -64,7 +78,8 @@ function StudyFolioCallout({
     | "/course/had/final-study"
     | "/course/ser/final-study"
     | "/course/had102/midterm-study"
-    | "/course/aqd202/midterm-study";
+    | "/course/aqd202/midterm-study"
+    | "/course/had102/hadiths";
   title: string;
   description: string;
   meta: string;
